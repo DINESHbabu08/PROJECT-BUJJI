@@ -1,0 +1,453 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PROJECT BUJJI - Smart Robot</title>
+
+<link rel="stylesheet"
+href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:#050d20;
+ color:#fff;
+ font-family:Arial,sans-serif;
+}
+header{
+ background:#061329;
+ padding:16px;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ flex-wrap:wrap;
+ border-bottom:1px solid #087cff;
+}
+.logo{font-size:30px}
+h1{margin:0;color:#00d9ff}
+nav{display:flex;gap:8px;flex-wrap:wrap}
+button{
+ cursor:pointer;
+ border:0;
+ border-radius:10px;
+ padding:12px;
+ color:white;
+ background:#0754d8;
+}
+nav button{background:#102b50}
+nav button.active{background:#087cff}
+main{padding:18px;max-width:1400px;margin:auto}
+.page{display:none}
+.page.active{display:block;animation:appear .5s}
+@keyframes appear{
+ from{opacity:0;transform:translateY(15px)}
+ to{opacity:1;transform:translateY(0)}
+}
+@keyframes float{
+ 0%,100%{transform:translateY(0)}
+ 50%{transform:translateY(-15px)}
+}
+@keyframes glow{
+ 0%,100%{text-shadow:0 0 5px #00d9ff}
+ 50%{text-shadow:0 0 20px #087cff}
+}
+.panel{
+ background:#081b37;
+ border:1px solid #174274;
+ border-radius:16px;
+ padding:18px;
+ margin-bottom:14px;
+ box-shadow:0 0 12px #087cff22;
+}
+.panel:hover{
+ border-color:#00d9ff;
+}
+.grid{
+ display:grid;
+ grid-template-columns:1.3fr .8fr;
+ gap:14px;
+}
+.hero{
+ min-height:260px;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ background:linear-gradient(120deg,#071a35,#0b3264);
+}
+.hero h2{font-size:35px}
+.robot{
+ font-size:110px;
+ animation:float 3s infinite ease-in-out;
+}
+.metrics{
+ display:grid;
+ grid-template-columns:repeat(2,1fr);
+ gap:10px;
+}
+.metric{
+ background:#0b2447;
+ padding:15px;
+ border-radius:12px;
+ border:1px solid #174274;
+}
+.metric b{
+ display:block;
+ color:#00d9ff;
+ font-size:19px;
+ margin-top:8px;
+}
+.controls{
+ display:grid;
+ grid-template-columns:repeat(3,65px);
+ justify-content:center;
+ gap:10px;
+ margin:25px;
+}
+.controls button{
+ height:60px;
+ font-size:25px;
+ border-radius:50%;
+ box-shadow:0 0 12px #087cff66;
+}
+.controls button:active{transform:scale(.9)}
+.stop{background:#e51c49}
+.empty{visibility:hidden}
+.voice{text-align:center;padding:15px}
+.mic{
+ width:65px;height:65px;
+ border-radius:50%;
+ font-size:28px;
+ background:#087cff;
+ animation:glow 2s infinite;
+}
+.mapgrid{
+ display:grid;
+ grid-template-columns:260px 1fr;
+ gap:14px;
+}
+#map{height:500px;border-radius:12px}
+.analytics{
+ display:grid;
+ grid-template-columns:repeat(3,1fr);
+ gap:12px;
+}
+.data{font-size:25px;color:#00d9ff}
+.settings input,.settings select{
+ padding:10px;
+ border-radius:8px;
+ background:#061329;
+ color:white;
+ border:1px solid #087cff;
+}
+.settings .field{
+ display:flex;
+ justify-content:space-between;
+ gap:10px;
+ padding:13px 0;
+ border-bottom:1px solid #174274;
+}
+footer{text-align:center;color:#91a9ca;padding:20px}
+@media(max-width:800px){
+ .grid,.mapgrid{grid-template-columns:1fr}
+ .analytics{grid-template-columns:repeat(2,1fr)}
+ .robot{font-size:75px}
+}
+@media(max-width:480px){
+ header{gap:12px}
+ nav button{padding:9px}
+ main{padding:10px}
+ .hero h2{font-size:25px}
+ .analytics{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div>
+  <h1>?? BUJJI</h1>
+  <small>SMART PATROL ROBOT</small>
+ </div>
+
+ <nav>
+  <button class="active" onclick="showPage('home',this)">HOME</button>
+  <button onclick="showPage('map',this)">LIVE MAP</button>
+  <button onclick="showPage('analytics',this)">ANALYTICS</button>
+  <button onclick="showPage('settings',this)">SETTINGS</button>
+ </nav>
+</header>
+
+<main>
+
+<!-- HOME PAGE -->
+<section id="home" class="page active">
+
+ <div class="grid">
+
+  <div>
+   <div class="panel hero">
+    <div>
+     <h2>Explore.<br>Navigate.<br>Protect.</h2>
+     <p>AI Smart Patrol Robot</p>
+     <h3 style="color:#00d9ff">PROJECT BUJJI</h3>
+    </div>
+    <div class="robot">??</div>
+   </div>
+
+   <div class="metrics">
+    <div class="metric">
+     GPS LOCATION
+     <b id="gps">Waiting...</b>
+    </div>
+    <div class="metric">
+     GPS SPEED
+     <b id="speed">-- km/h</b>
+    </div>
+    <div class="metric">
+     SATELLITES
+     <b id="sat">--</b>
+    </div>
+    <div class="metric">
+     DISTANCE
+     <b id="distance">--</b>
+    </div>
+   </div>
+  </div>
+
+  <div class="panel">
+   <h2>Movement Control</h2>
+
+   <div class="controls">
+    <button class="empty"> </button>
+    <button onclick="command('FORWARD')">?</button>
+    <button class="empty"> </button>
+
+    <button onclick="command('LEFT')">?</button>
+    <button class="stop" onclick="command('STOP')">?</button>
+    <button onclick="command('RIGHT')">?</button>
+
+    <button class="empty"> </button>
+    <button onclick="command('BACKWARD')">?</button>
+    <button class="empty"> </button>
+   </div>
+
+   <label>Speed: <span id="speedValue">30%</span></label>
+   <input type="range" min="10" max="60" value="30"
+   style="width:100%"
+   oninput="speedValue.innerText=this.value+'%'">
+
+   <div class="voice">
+    <button class="mic" onclick="voiceControl()">??</button>
+    <h3>VOICE ASSISTANT</h3>
+    <p id="voiceStatus">Ready for setup</p>
+   </div>
+
+  </div>
+ </div>
+</section>
+
+<!-- LIVE MAP -->
+<section id="map" class="page">
+
+ <div class="mapgrid">
+  <div class="panel">
+   <h2>GPS TRACKING</h2>
+   <p>Latitude</p>
+   <div class="data" id="latitude">Waiting...</div>
+
+   <p>Longitude</p>
+   <div class="data" id="longitude">Waiting...</div>
+
+   <p>GPS Status</p>
+   <div class="data">Searching</div>
+
+   <p>Robot: BUJJI</p>
+  </div>
+
+  <div class="panel">
+   <div id="mapview"></div>
+  </div>
+ </div>
+
+</section>
+
+<!-- ANALYTICS -->
+<section id="analytics" class="page">
+
+ <div class="analytics">
+
+  <div class="panel">
+   <h3>Ultrasonic Sensor</h3>
+   <div class="data" id="ultrasonic">-- cm</div>
+  </div>
+
+  <div class="panel">
+   <h3>Servo Motor</h3>
+   <div class="data" id="servo">--°</div>
+  </div>
+
+  <div class="panel">
+   <h3>Left Encoder</h3>
+   <div class="data">--</div>
+  </div>
+
+  <div class="panel">
+   <h3>Right Encoder</h3>
+   <div class="data">--</div>
+  </div>
+
+  <div class="panel">
+   <h3>Motor Speed</h3>
+   <div class="data">--%</div>
+  </div>
+
+  <div class="panel">
+   <h3>Battery</h3>
+   <div class="data">--%</div>
+  </div>
+
+ </div>
+
+</section>
+
+<!-- SETTINGS -->
+<section id="settings" class="page">
+
+ <div class="panel settings">
+  <h2>ROBOT SETTINGS</h2>
+
+  <div class="field">
+   Robot Name
+   <input value="BUJJI">
+  </div>
+
+  <div class="field">
+   Language
+   <select>
+    <option>Tamil</option>
+    <option>English</option>
+   </select>
+  </div>
+
+  <div class="field">
+   Obstacle Distance
+   <select>
+    <option>15 cm</option>
+    <option>20 cm</option>
+    <option>25 cm</option>
+   </select>
+  </div>
+
+  <h3>Voice Commands</h3>
+  <p>Bujji Forward</p>
+  <p>Bujji Backward</p>
+  <p>Bujji Left</p>
+  <p>Bujji Right</p>
+  <p>Bujji Stop</p>
+  <p>Bujji Auto Mode</p>
+  <p>Bujji Manual Mode</p>
+ </div>
+
+</section>
+
+</main>
+
+<footer>
+ PROJECT BUJJI | SMART PATROL ROBOT
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+
+function showPage(id,button){
+
+ document.querySelectorAll('.page').forEach(p=>{
+  p.classList.remove('active');
+ });
+
+ document.getElementById(id).classList.add('active');
+
+ document.querySelectorAll('nav button').forEach(b=>{
+  b.classList.remove('active');
+ });
+
+ button.classList.add('active');
+
+ if(id==='map' && map){
+  setTimeout(()=>map.invalidateSize(),150);
+ }
+}
+
+// Demo commands only
+function command(cmd){
+ document.getElementById('voiceStatus').innerText=
+ 'Preview only: '+cmd+' (robot not connected)';
+ console.log('Preview command:',cmd);
+}
+
+// Voice demo
+function voiceControl(){
+
+ if(!('webkitSpeechRecognition' in window ||
+      'SpeechRecognition' in window)){
+  document.getElementById('voiceStatus').innerText=
+  'Voice recognition not supported in this browser';
+  return;
+ }
+
+ const SpeechRecognition=
+ window.SpeechRecognition || window.webkitSpeechRecognition;
+
+ const recognition=new SpeechRecognition();
+
+ recognition.lang='ta-IN';
+
+ recognition.onstart=()=>{
+  document.getElementById('voiceStatus').innerText=
+  'Listening...';
+ };
+
+ recognition.onresult=(event)=>{
+  const text=event.results[0][0].transcript;
+  document.getElementById('voiceStatus').innerText=text;
+  console.log('Recognized:',text);
+ };
+
+ recognition.onerror=()=>{
+  document.getElementById('voiceStatus').innerText=
+  'Voice error. Try again.';
+ };
+
+ recognition.start();
+}
+
+// Map
+let map;
+
+if(window.L){
+
+ map=L.map('mapview').setView([11.0168,76.9558],6);
+
+ L.tileLayer(
+  'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+  {
+   maxZoom:19,
+   attribution:'© OpenStreetMap'
+  }
+ ).addTo(map);
+
+ L.marker([11.0168,76.9558])
+ .addTo(map)
+ .bindPopup('BUJJI GPS Demo Location');
+
+}
+
+</script>
+
+</body>
+</html>
