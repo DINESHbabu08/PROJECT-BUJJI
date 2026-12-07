@@ -1,166 +1,156 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PROJECT BUJJI - Smart Robot</title>
+<title>PROJECT BUJJI | Smart Patrol Robot</title>
 
-<link rel="stylesheet"
-href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;
- background:#050d20;
- color:#fff;
+ margin:0;background:#050d20;color:#eef7ff;
  font-family:Arial,sans-serif;
 }
 header{
- background:#061329;
- padding:16px;
- display:flex;
- justify-content:space-between;
- align-items:center;
- flex-wrap:wrap;
- border-bottom:1px solid #087cff;
+ display:flex;align-items:center;justify-content:space-between;
+ flex-wrap:wrap;padding:15px 20px;
+ background:#061329;border-bottom:1px solid #174274;
+ position:sticky;top:0;z-index:1000;
 }
-.logo{font-size:30px}
-h1{margin:0;color:#00d9ff}
-nav{display:flex;gap:8px;flex-wrap:wrap}
-button{
- cursor:pointer;
- border:0;
- border-radius:10px;
- padding:12px;
- color:white;
- background:#0754d8;
+.brand{display:flex;align-items:center;gap:12px}
+.logo{font-size:38px}
+.brand h1{font-size:29px;margin:0}
+.brand small{color:#00d9ff;font-weight:bold}
+nav{display:flex;gap:7px;flex-wrap:wrap}
+button{cursor:pointer;color:white;border:0;border-radius:10px;padding:11px 15px}
+nav button{background:transparent;color:#c7d8f3;font-weight:bold}
+nav button.active,nav button:hover{
+ background:linear-gradient(120deg,#087cff,#0754d8);
 }
-nav button{background:#102b50}
-nav button.active{background:#087cff}
-main{padding:18px;max-width:1400px;margin:auto}
+.status{color:#00e879;font-weight:bold}
+main{max-width:1450px;margin:auto;padding:18px}
 .page{display:none}
-.page.active{display:block;animation:appear .5s}
-@keyframes appear{
- from{opacity:0;transform:translateY(15px)}
- to{opacity:1;transform:translateY(0)}
+.page.active{display:block;animation:slideUp .5s ease}
+.grid{display:grid;gap:14px}
+.home{grid-template-columns:1.3fr .75fr}
+.panel{
+ background:linear-gradient(145deg,#081b37,#061329);
+ border:1px solid #174274;border-radius:17px;
+ padding:17px;box-shadow:0 8px 30px #0005;
+ transition:.3s;
 }
-@keyframes float{
+.panel:hover{border-color:#00d9ff;transform:translateY(-2px)}
+.hero{
+ min-height:300px;display:flex;align-items:center;
+ justify-content:space-between;
+ background:radial-gradient(ellipse at 70%,#0759a955,transparent 55%),#071a35;
+}
+.hero h2{font-size:clamp(27px,4vw,42px)}
+.robot{
+ font-size:clamp(100px,17vw,190px);
+ filter:drop-shadow(0 0 24px #008dff);
+ animation:robotFloat 3s ease-in-out infinite;
+}
+.metrics{
+ display:grid;grid-template-columns:repeat(4,1fr);
+ gap:10px;margin-top:12px;
+}
+.metric{
+ background:#081d3a;border:1px solid #174274;
+ border-radius:13px;padding:13px;
+}
+.metric b,.data{
+ display:block;font-size:20px;margin:8px 0;
+ color:#00d9ff;
+}
+.muted{color:#91a9ca}
+.controls{
+ display:grid;grid-template-columns:repeat(3,60px);
+ justify-content:center;gap:10px;margin:18px;
+}
+.controls button{
+ height:57px;border-radius:50%;
+ background:linear-gradient(145deg,#078cff,#0646b8);
+ font-size:24px;box-shadow:0 0 18px #087cff66;
+ transition:.2s;
+}
+.controls button:hover{transform:scale(1.12)}
+.controls .stop{background:#e51c49}
+.empty{visibility:hidden}
+.voice{
+ text-align:center;background:#081d3a;
+ padding:15px;border-radius:14px;
+}
+.voice button{
+ font-size:27px;background:#075bd7;
+ border-radius:50%;width:58px;height:58px;
+}
+.maplayout{display:grid;grid-template-columns:270px 1fr;gap:14px}
+#map{height:540px;border-radius:14px}
+.analytics{grid-template-columns:repeat(3,1fr)}
+.settings{grid-template-columns:210px 1fr 250px}
+.field{
+ display:flex;justify-content:space-between;gap:12px;
+ padding:13px 0;border-bottom:1px solid #17385f;
+}
+.field input,.field select{
+ background:#07152c;color:white;
+ border:1px solid #245184;padding:9px;border-radius:8px;
+}
+.side button{
+ display:block;width:100%;text-align:left;
+ margin:6px 0;background:#0b2447;
+}
+.notice{
+ background:#33290d;border:1px solid #856319;
+ color:#ffe5a0;padding:12px;border-radius:12px;
+ margin-top:12px;line-height:1.5;
+}
+.bar{height:9px;background:#18375c;border-radius:20px}
+.bar i{
+ display:block;height:100%;width:0%;
+ background:linear-gradient(90deg,#00baff,#00e879);
+}
+.log{line-height:2;color:#c8dcf5}
+footer{text-align:center;color:#6684ab;padding:20px}
+
+@keyframes robotFloat{
  0%,100%{transform:translateY(0)}
- 50%{transform:translateY(-15px)}
+ 50%{transform:translateY(-13px)}
+}
+@keyframes slideUp{
+ from{opacity:0;transform:translateY(20px)}
+ to{opacity:1;transform:translateY(0)}
 }
 @keyframes glow{
  0%,100%{text-shadow:0 0 5px #00d9ff}
- 50%{text-shadow:0 0 20px #087cff}
+ 50%{text-shadow:0 0 18px #087cff}
 }
-.panel{
- background:#081b37;
- border:1px solid #174274;
- border-radius:16px;
- padding:18px;
- margin-bottom:14px;
- box-shadow:0 0 12px #087cff22;
+@keyframes markerPulse{
+ 0%{transform:scale(.8);opacity:1}
+ 100%{transform:scale(2.2);opacity:0}
 }
-.panel:hover{
- border-color:#00d9ff;
+.brand h1{animation:glow 2s infinite}
+.status{animation:glow 2s infinite}
+.voice button{box-shadow:0 0 20px #087cff}
+.voice button:hover{transform:scale(1.1)}
+
+@media(max-width:850px){
+ .home,.maplayout,.settings{grid-template-columns:1fr}
+ .metrics,.analytics{grid-template-columns:repeat(2,1fr)}
+ #map{height:420px}
 }
-.grid{
- display:grid;
- grid-template-columns:1.3fr .8fr;
- gap:14px;
-}
-.hero{
- min-height:260px;
- display:flex;
- align-items:center;
- justify-content:space-between;
- background:linear-gradient(120deg,#071a35,#0b3264);
-}
-.hero h2{font-size:35px}
-.robot{
- font-size:110px;
- animation:float 3s infinite ease-in-out;
-}
-.metrics{
- display:grid;
- grid-template-columns:repeat(2,1fr);
- gap:10px;
-}
-.metric{
- background:#0b2447;
- padding:15px;
- border-radius:12px;
- border:1px solid #174274;
-}
-.metric b{
- display:block;
- color:#00d9ff;
- font-size:19px;
- margin-top:8px;
-}
-.controls{
- display:grid;
- grid-template-columns:repeat(3,65px);
- justify-content:center;
- gap:10px;
- margin:25px;
-}
-.controls button{
- height:60px;
- font-size:25px;
- border-radius:50%;
- box-shadow:0 0 12px #087cff66;
-}
-.controls button:active{transform:scale(.9)}
-.stop{background:#e51c49}
-.empty{visibility:hidden}
-.voice{text-align:center;padding:15px}
-.mic{
- width:65px;height:65px;
- border-radius:50%;
- font-size:28px;
- background:#087cff;
- animation:glow 2s infinite;
-}
-.mapgrid{
- display:grid;
- grid-template-columns:260px 1fr;
- gap:14px;
-}
-#map{height:500px;border-radius:12px}
-.analytics{
- display:grid;
- grid-template-columns:repeat(3,1fr);
- gap:12px;
-}
-.data{font-size:25px;color:#00d9ff}
-.settings input,.settings select{
- padding:10px;
- border-radius:8px;
- background:#061329;
- color:white;
- border:1px solid #087cff;
-}
-.settings .field{
- display:flex;
- justify-content:space-between;
- gap:10px;
- padding:13px 0;
- border-bottom:1px solid #174274;
-}
-footer{text-align:center;color:#91a9ca;padding:20px}
-@media(max-width:800px){
- .grid,.mapgrid{grid-template-columns:1fr}
- .analytics{grid-template-columns:repeat(2,1fr)}
- .robot{font-size:75px}
-}
-@media(max-width:480px){
- header{gap:12px}
- nav button{padding:9px}
+@media(max-width:520px){
  main{padding:10px}
- .hero h2{font-size:25px}
- .analytics{grid-template-columns:1fr 1fr}
+ .panel{padding:13px}
+ .metrics,.analytics{grid-template-columns:1fr 1fr}
+ .hero{min-height:220px}
+ .robot{font-size:90px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation:none!important;transition:none!important}
 }
 </style>
 </head>
@@ -168,188 +158,254 @@ footer{text-align:center;color:#91a9ca;padding:20px}
 <body>
 
 <header>
- <div>
-  <h1>?? BUJJI</h1>
-  <small>SMART PATROL ROBOT</small>
+ <div class="brand">
+  <div class="logo">🤖</div>
+  <div>
+   <h1>BUJJI</h1>
+   <small>SMART PATROL ROBOT</small>
+  </div>
  </div>
 
  <nav>
-  <button class="active" onclick="showPage('home',this)">HOME</button>
-  <button onclick="showPage('map',this)">LIVE MAP</button>
-  <button onclick="showPage('analytics',this)">ANALYTICS</button>
-  <button onclick="showPage('settings',this)">SETTINGS</button>
+  <button class="active" data-page="home">⌂ Home</button>
+  <button data-page="map">⌖ Live Map</button>
+  <button data-page="analytics">▥ Analytics</button>
+  <button data-page="settings">⚙ Settings</button>
  </nav>
+
+ <div class="status">● DEMO MODE</div>
 </header>
 
 <main>
 
-<!-- HOME PAGE -->
-<section id="home" class="page active">
+<!-- HOME DASHBOARD -->
+<section class="page active" id="home">
 
- <div class="grid">
+ <div class="grid home">
 
   <div>
    <div class="panel hero">
     <div>
-     <h2>Explore.<br>Navigate.<br>Protect.</h2>
-     <p>AI Smart Patrol Robot</p>
-     <h3 style="color:#00d9ff">PROJECT BUJJI</h3>
+     <h2>Explore. Navigate.<br>Protect.</h2>
+     <p>Your AI Powered Smart Robot</p>
+     <b style="color:#00d9ff">PROJECT BUJJI</b>
     </div>
-    <div class="robot">??</div>
+    <div class="robot">🚙</div>
    </div>
 
    <div class="metrics">
     <div class="metric">
-     GPS LOCATION
-     <b id="gps">Waiting...</b>
+     📍 GPS LOCATION
+     <b id="gpsmini">Waiting...</b>
+     <span class="muted">Latitude / Longitude</span>
     </div>
     <div class="metric">
-     GPS SPEED
-     <b id="speed">-- km/h</b>
+     ◉ GPS SPEED
+     <b id="speedmini">—</b>
+     <span class="muted">km/h</span>
     </div>
     <div class="metric">
-     SATELLITES
-     <b id="sat">--</b>
+     🛰 SATELLITES
+     <b id="satmini">—</b>
+     <span class="muted">GPS signal</span>
     </div>
     <div class="metric">
-     DISTANCE
-     <b id="distance">--</b>
+     ◎ DISTANCE
+     <b id="distmini">—</b>
+     <span class="muted">Encoder estimate</span>
     </div>
    </div>
   </div>
 
   <div class="panel">
-   <h2>Movement Control</h2>
+   <h3>Movement Control</h3>
+   <p class="muted">Robot connection not configured.</p>
 
    <div class="controls">
     <button class="empty"> </button>
-    <button onclick="command('FORWARD')">?</button>
+    <button data-cmd="Forward">↑</button>
     <button class="empty"> </button>
 
-    <button onclick="command('LEFT')">?</button>
-    <button class="stop" onclick="command('STOP')">?</button>
-    <button onclick="command('RIGHT')">?</button>
+    <button data-cmd="Left">←</button>
+    <button class="stop" data-cmd="STOP">■</button>
+    <button data-cmd="Right">→</button>
 
     <button class="empty"> </button>
-    <button onclick="command('BACKWARD')">?</button>
+    <button data-cmd="Backward">↓</button>
     <button class="empty"> </button>
    </div>
 
-   <label>Speed: <span id="speedValue">30%</span></label>
-   <input type="range" min="10" max="60" value="30"
-   style="width:100%"
-   oninput="speedValue.innerText=this.value+'%'">
+   <label>Speed Limit <b id="speedval">30%</b></label>
+   <input id="speedrange" type="range"
+    min="10" max="60" value="30" style="width:100%">
 
    <div class="voice">
-    <button class="mic" onclick="voiceControl()">??</button>
-    <h3>VOICE ASSISTANT</h3>
-    <p id="voiceStatus">Ready for setup</p>
+    <button id="mic">🎙</button>
+    <p>VOICE ASSISTANT</p>
+    <span class="muted" id="voicehint">
+     Voice control not connected
+    </span>
    </div>
-
   </div>
+
  </div>
+
+ <div class="notice">
+  Website Preview Mode. Live robot control requires authenticated
+  ESP32 cloud connection.
+ </div>
+
 </section>
 
 <!-- LIVE MAP -->
-<section id="map" class="page">
+<section class="page" id="map">
 
- <div class="mapgrid">
+ <div class="maplayout">
+
   <div class="panel">
-   <h2>GPS TRACKING</h2>
-   <p>Latitude</p>
-   <div class="data" id="latitude">Waiting...</div>
+   <h2>🟢 LIVE TRACKING</h2>
 
-   <p>Longitude</p>
-   <div class="data" id="longitude">Waiting...</div>
+   <span class="muted">Latitude</span>
+   <div class="data" id="lat">Waiting for GPS</div>
 
-   <p>GPS Status</p>
-   <div class="data">Searching</div>
+   <span class="muted">Longitude</span>
+   <div class="data" id="lon">Waiting for GPS</div>
 
-   <p>Robot: BUJJI</p>
+   <span class="muted">GPS Speed</span>
+   <div class="data" id="speed">—</div>
+
+   <span class="muted">Satellites</span>
+   <div class="data" id="sats">—</div>
+
+   <span class="muted">Last Update</span>
+   <div id="updated">—</div>
+
+   <div class="notice">
+    Waiting for actual BUJJI GPS cloud data.
+   </div>
   </div>
 
   <div class="panel">
-   <div id="mapview"></div>
+   <div id="map"></div>
   </div>
+
  </div>
 
 </section>
 
 <!-- ANALYTICS -->
-<section id="analytics" class="page">
+<section class="page" id="analytics">
 
- <div class="analytics">
+ <div class="grid analytics">
 
   <div class="panel">
    <h3>Ultrasonic Sensor</h3>
-   <div class="data" id="ultrasonic">-- cm</div>
+   <div class="data" id="ultra">— cm</div>
+   <span class="muted">Obstacle Distance</span>
   </div>
 
   <div class="panel">
-   <h3>Servo Motor</h3>
-   <div class="data" id="servo">--�</div>
+   <h3>Servo Position</h3>
+   <div class="data" id="servo">—°</div>
   </div>
 
   <div class="panel">
    <h3>Left Encoder</h3>
-   <div class="data">--</div>
+   <div class="data" id="leftenc">— pulses</div>
   </div>
 
   <div class="panel">
    <h3>Right Encoder</h3>
-   <div class="data">--</div>
+   <div class="data" id="rightenc">— pulses</div>
   </div>
 
   <div class="panel">
    <h3>Motor Speed</h3>
-   <div class="data">--%</div>
+   <div class="data" id="motorspeed">—%</div>
+   <div class="bar"><i id="motorbar"></i></div>
   </div>
 
   <div class="panel">
-   <h3>Battery</h3>
-   <div class="data">--%</div>
+   <h3>Battery Level</h3>
+   <div class="data" id="battery">Not Connected</div>
+   <span class="muted">Battery sensor required</span>
   </div>
 
+ </div>
+
+ <div class="panel" style="margin-top:14px">
+  <h3>ACTIVITY LOG</h3>
+  <div class="log" id="log">
+   ● Website Preview Loaded<br>
+   ● Waiting for Robot Telemetry
+  </div>
  </div>
 
 </section>
 
 <!-- SETTINGS -->
-<section id="settings" class="page">
+<section class="page" id="settings">
 
- <div class="panel settings">
-  <h2>ROBOT SETTINGS</h2>
+ <div class="grid settings">
 
-  <div class="field">
-   Robot Name
-   <input value="BUJJI">
+  <div class="panel side">
+   <h3>SETTINGS</h3>
+   <button>⚙ Robot Settings</button>
+   <button>🎙 Voice & Language</button>
+   <button>📍 GPS Settings</button>
+   <button>⚡ Motor Settings</button>
+   <button>ⓘ System Info</button>
   </div>
 
-  <div class="field">
-   Language
-   <select>
-    <option>Tamil</option>
-    <option>English</option>
-   </select>
+  <div class="panel">
+   <h2>ROBOT SETTINGS</h2>
+
+   <div class="field">
+    Robot Name
+    <input value="BUJJI">
+   </div>
+
+   <div class="field">
+    Language
+    <select>
+     <option>Tamil</option>
+     <option>English</option>
+    </select>
+   </div>
+
+   <div class="field">
+    Auto Mode
+    <span class="muted">Not Connected</span>
+   </div>
+
+   <div class="field">
+    Obstacle Distance
+    <select>
+     <option>15 cm</option>
+     <option>20 cm</option>
+     <option>25 cm</option>
+    </select>
+   </div>
+
+   <div class="notice">
+    Robot settings will connect after cloud integration.
+   </div>
   </div>
 
-  <div class="field">
-   Obstacle Distance
-   <select>
-    <option>15 cm</option>
-    <option>20 cm</option>
-    <option>25 cm</option>
-   </select>
+  <div class="panel">
+   <h2>🤖 வணக்கம்!</h2>
+   <p>நான் BUJJI. உன் Smart Robot Assistant.</p>
+
+   <h3>VOICE COMMANDS</h3>
+   <p class="muted">Bujji Forward</p>
+   <p class="muted">Bujji Backward</p>
+   <p class="muted">Bujji Left</p>
+   <p class="muted">Bujji Right</p>
+   <p class="muted">Bujji Stop</p>
+   <p class="muted">Bujji Auto Mode</p>
+   <p class="muted">Bujji Manual Mode</p>
   </div>
 
-  <h3>Voice Commands</h3>
-  <p>Bujji Forward</p>
-  <p>Bujji Backward</p>
-  <p>Bujji Left</p>
-  <p>Bujji Right</p>
-  <p>Bujji Stop</p>
-  <p>Bujji Auto Mode</p>
-  <p>Bujji Manual Mode</p>
  </div>
 
 </section>
@@ -364,86 +420,97 @@ footer{text-align:center;color:#91a9ca;padding:20px}
 
 <script>
 
-function showPage(id,button){
+// PAGE NAVIGATION
 
- document.querySelectorAll('.page').forEach(p=>{
-  p.classList.remove('active');
+const pages=document.querySelectorAll('.page');
+const tabs=document.querySelectorAll('nav button');
+
+function showPage(id){
+
+ pages.forEach(p=>{
+  p.classList.toggle('active',p.id===id);
  });
 
- document.getElementById(id).classList.add('active');
-
- document.querySelectorAll('nav button').forEach(b=>{
-  b.classList.remove('active');
+ tabs.forEach(b=>{
+  b.classList.toggle('active',b.dataset.page===id);
  });
-
- button.classList.add('active');
 
  if(id==='map' && map){
   setTimeout(()=>map.invalidateSize(),150);
  }
+
 }
 
-// Demo commands only
-function command(cmd){
- document.getElementById('voiceStatus').innerText=
- 'Preview only: '+cmd+' (robot not connected)';
- console.log('Preview command:',cmd);
-}
+tabs.forEach(b=>{
+ b.addEventListener('click',()=>{
+  showPage(b.dataset.page);
+ });
+});
 
-// Voice demo
-function voiceControl(){
+// SPEED SLIDER
 
- if(!('webkitSpeechRecognition' in window ||
-      'SpeechRecognition' in window)){
-  document.getElementById('voiceStatus').innerText=
-  'Voice recognition not supported in this browser';
-  return;
- }
+document.getElementById('speedrange').addEventListener('input',e=>{
+ document.getElementById('speedval').textContent=
+ e.target.value+'%';
+});
 
- const SpeechRecognition=
- window.SpeechRecognition || window.webkitSpeechRecognition;
+// MOVEMENT BUTTON PREVIEW
 
- const recognition=new SpeechRecognition();
+document.querySelectorAll('[data-cmd]').forEach(b=>{
+ b.addEventListener('click',()=>{
+  document.getElementById('voicehint').textContent=
+  'Preview only: '+b.dataset.cmd;
+ });
+});
 
- recognition.lang='ta-IN';
+// VOICE ASSISTANT PREVIEW
 
- recognition.onstart=()=>{
-  document.getElementById('voiceStatus').innerText=
-  'Listening...';
- };
+document.getElementById('mic').addEventListener('click',()=>{
+ document.getElementById('voicehint').textContent=
+ 'Voice control requires secure hosting and robot connection.';
+});
 
- recognition.onresult=(event)=>{
-  const text=event.results[0][0].transcript;
-  document.getElementById('voiceStatus').innerText=text;
-  console.log('Recognized:',text);
- };
+// LIVE MAP PREVIEW
 
- recognition.onerror=()=>{
-  document.getElementById('voiceStatus').innerText=
-  'Voice error. Try again.';
- };
-
- recognition.start();
-}
-
-// Map
-let map;
+let map=null;
 
 if(window.L){
 
- map=L.map('mapview').setView([11.0168,76.9558],6);
+ map=L.map('map').setView([10.8,78.7],7);
 
  L.tileLayer(
   'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
   {
    maxZoom:19,
-   attribution:'� OpenStreetMap'
+   attribution:'© OpenStreetMap'
   }
  ).addTo(map);
 
- L.marker([11.0168,76.9558])
- .addTo(map)
- .bindPopup('BUJJI GPS Demo Location');
+ const icon=L.divIcon({
+  className:'',
+  html:`
+   <div style="
+    width:24px;height:24px;
+    border-radius:50%;
+    background:#087cff;
+    border:3px solid white;
+    box-shadow:0 0 15px #00d9ff;
+    position:relative;">
+    <div style="
+     position:absolute;
+     inset:-9px;
+     border:2px solid #00d9ff;
+     border-radius:50%;
+     animation:markerPulse 1.5s infinite;">
+    </div>
+   </div>`,
+  iconSize:[24,24],
+  iconAnchor:[12,12]
+ });
+
+ L.marker([10.8,78.7],{icon:icon})
+  .addTo(map)
+  .bindPopup('BUJJI - Waiting for GPS data');
 
 }
 
