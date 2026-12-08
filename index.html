@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>BUJJI | Smart Patrol Robot</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
@@ -234,17 +235,14 @@ nav button{flex:1;padding:9px 5px;font-size:12px}
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <script>
-(function(){
-"use strict";
+(function(){"use strict";
 
 const SUPABASE_URL="https://ahkkurcccjomtgtrfxdo.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_x1kRHJr19wFR8L_OxGjsQg_3KcKrbNt";
 
 const $=id=>document.getElementById(id);
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
-
 let user=null,channel=null,map=null,marker=null;
 
 function log(m){
@@ -280,7 +278,6 @@ $("speedText").textContent=e.target.value+"%";
 
 function update(d){
 if(!d)return;
-
 let lat=Number(d.latitude),lon=Number(d.longitude);
 
 if(d.latitude!=null&&d.longitude!=null&&Number.isFinite(lat)&&Number.isFinite(lon)&&Math.abs(lat)<=90&&Math.abs(lon)<=180&&!(lat===0&&lon===0)){
@@ -293,28 +290,14 @@ map.setView([lat,lon],map.getZoom());
 }
 }
 
-[
-["speed","gpsSpeed"," km/h"],
-["satellites","satellites",""],
-["obstacle_cm","obstacle"," cm"],
-["servo_angle","servo","°"],
-["left_encoder","leftEncoder",""],
-["right_encoder","rightEncoder",""],
-["motor_speed","motorSpeed","%"],
-["battery","battery","%"]
-].forEach(([k,id,s])=>{
+[["speed","gpsSpeed"," km/h"],["satellites","satellites",""],["obstacle_cm","obstacle"," cm"],["servo_angle","servo","°"],["left_encoder","leftEncoder",""],["right_encoder","rightEncoder",""],["motor_speed","motorSpeed","%"],["battery","battery","%"]].forEach(([k,id,s])=>{
 if(d[k]!=null)$(id).textContent=d[k]+s;
 });
 
 if(d.speed!=null)$("mapSpeed").textContent=d.speed+" km/h";
 if(d.satellites!=null)$("mapSatellites").textContent=d.satellites;
-
-if(d.motor_speed!=null)
-$("motorBar").style.width=Math.max(0,Math.min(100,Number(d.motor_speed)))+"%";
-
-if(d.battery!=null)
-$("batteryBar").style.width=Math.max(0,Math.min(100,Number(d.battery)))+"%";
-
+if(d.motor_speed!=null)$("motorBar").style.width=Math.max(0,Math.min(100,Number(d.motor_speed)))+"%";
+if(d.battery!=null)$("batteryBar").style.width=Math.max(0,Math.min(100,Number(d.battery)))+"%";
 if(d.distance!=null)$("distance").textContent=d.distance+" km";
 if(d.event)log(d.event);
 if(d.auto_mode!=null)$("autoMode").value=String(d.auto_mode);
@@ -331,13 +314,8 @@ if(data&&data.length)update(data[0]);
 
 function subscribe(){
 if(channel)db.removeChannel(channel);
-
 channel=db.channel("bujji-status")
-.on("postgres_changes",{
-event:"*",
-schema:"public",
-table:"robot_status"
-},p=>{
+.on("postgres_changes",{event:"*",schema:"public",table:"robot_status"},p=>{
 if(p.new)update(p.new);
 })
 .subscribe(s=>{
@@ -352,22 +330,16 @@ log("Realtime: "+s);
 }
 
 async function send(cmd){
-if(!user){
-loginShow();
-return;
-}
-
+if(!user){loginShow();return}
 let {error}=await db.from("robot_commands").insert({
 command:cmd,
 speed:cmd==="stop"?0:Number($("speed").value)
 });
-
 if(error){
 log("Command failed: "+error.message);
 alert("Command அனுப்ப முடியவில்லை: "+error.message);
 return;
 }
-
 log("Command saved: "+cmd);
 }
 
@@ -406,16 +378,11 @@ log("Login successful");
 });
 
 $("authButton").addEventListener("click",async()=>{
-if(!user){
-loginShow();
-return;
-}
-
+if(!user){loginShow();return}
 if(channel){
 await db.removeChannel(channel);
 channel=null;
 }
-
 await db.auth.signOut();
 user=null;
 $("authButton").textContent="Login";
@@ -430,7 +397,6 @@ language:$("language").value,
 autoMode:$("autoMode").value,
 obstacleLimit:$("obstacleLimit").value
 };
-
 localStorage.setItem("bujjiSettings",JSON.stringify(s));
 log("Settings saved on this browser");
 alert("Settings இந்த Browser-ல் சேமிக்கப்பட்டது. Auto Mode ESP32 firmware இணைத்த பிறகே செயல்படும்.");
@@ -446,31 +412,25 @@ if(s.obstacleLimit)$("obstacleLimit").value=s.obstacleLimit;
 
 $("voiceButton").addEventListener("click",()=>{
 let R=window.SpeechRecognition||window.webkitSpeechRecognition;
-
 if(!R){
 $("voiceStatus").textContent="இந்த Browser-ல் Voice Recognition ஆதரவு இல்லை.";
 return;
 }
-
 let r=new R();
 r.lang=$("language").value;
 r.continuous=false;
 r.interimResults=false;
-
 $("voiceStatus").textContent="கேட்கிறேன்...";
 
 r.onresult=e=>{
 let p=e.results[0][0].transcript.toLowerCase();
 $("voiceStatus").textContent="நீங்கள் சொன்னது: "+p;
-
 let c=null;
-
 if(/நிறுத்து|stop/.test(p))c="stop";
 else if(/முன்னே|நேராக|forward/.test(p))c="forward";
 else if(/பின்னே|பின்புறம்|backward/.test(p))c="backward";
 else if(/இடது|left/.test(p))c="left";
 else if(/வலது|right/.test(p))c="right";
-
 if(c)send(c);
 else $("voiceStatus").textContent+=" — கட்டளை புரியவில்லை";
 };
@@ -481,12 +441,11 @@ r.start();
 
 if(window.L){
 map=L.map("map").setView([11.1053,77.3411],15);
-
-L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{
+L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",{
 maxZoom:19,
-attribution:"&copy; OpenStreetMap contributors"
+subdomains:"abcd",
+attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
 }).addTo(map);
-
 marker=L.marker([11.1053,77.3411]).addTo(map).bindPopup("BUJJI");
 }else{
 $("map").textContent="Map library could not load. Check internet";
@@ -497,19 +456,16 @@ if(session&&session.user){
 user=session.user;
 loginHide();
 $("authButton").textContent="Logout";
-
 if(!channel){
 loadStatus();
 subscribe();
 }
 }else{
 user=null;
-
 if(channel){
 db.removeChannel(channel);
 channel=null;
 }
-
 $("authButton").textContent="Login";
 status("Not Connected");
 loginShow();
