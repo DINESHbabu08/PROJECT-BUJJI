@@ -1,35 +1,526 @@
 <!doctype html>
-<html lang="ta"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BUJJI | Smart Patrol Robot</title><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><style>
-:root{--bg:#030b1b;--line:#17416b;--cyan:#00d9ff;--blue:#087cff;--green:#16e58b;--red:#f12750;--muted:#9bb4cf}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#102d55 0,#030b1b 55%);color:#edf7ff;font-family:Arial,Helvetica,sans-serif}button,input,select{font:inherit}button{cursor:pointer}header{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px 3%;background:#061329;border-bottom:1px solid var(--line);flex-wrap:wrap}.brand{font-size:30px;font-weight:800;letter-spacing:1px}.brand small{display:block;color:var(--cyan);font-size:13px}nav{display:flex;gap:7px;flex-wrap:wrap}nav button,.btn{background:#0b2442;color:#fff;border:1px solid #14518a;padding:10px 14px;border-radius:11px}nav button.active,.btn{background:linear-gradient(120deg,#078cff,#0648c9)}#connection{color:var(--green);font-weight:700}#connection.offline{color:#ffbd55}main{padding:18px;max-width:1500px;margin:auto}.page{display:none}.page.active{display:block}.grid{display:grid;gap:15px}.home-grid{grid-template-columns:minmax(0,1.6fr) minmax(250px,.7fr)}.card{background:linear-gradient(145deg,#0b203b,#061326);border:1px solid var(--line);border-radius:16px;padding:17px;min-width:0}.hero{min-height:320px;position:relative;overflow:hidden;display:flex;align-items:center;background:linear-gradient(110deg,#06152b,#0a3970,#06152b)}.hero h1{font-size:clamp(30px,4vw,46px);margin:0}.hero p{color:#b7d5f5}.robot-art{position:absolute;right:5%;font-size:clamp(100px,18vw,205px);filter:drop-shadow(0 0 25px #008cff);opacity:.9}.hero-copy{position:relative;z-index:1;max-width:390px}.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;max-width:210px;margin:18px auto}.move{height:50px;border:0;border-radius:50%;background:#087cff;color:white;font-size:22px}.move.stop{background:var(--red)}.stats{grid-column:1/-1;grid-template-columns:repeat(4,minmax(0,1fr))}.stat{color:var(--muted);font-size:14px}.stat strong{display:block;color:white;font-size:20px;margin-top:8px;overflow-wrap:anywhere}input,select{background:#07182e;color:white;border:1px solid #24527b;border-radius:9px;padding:11px;width:100%}input[type=range]{padding:0;accent-color:var(--cyan)}.map-grid{grid-template-columns:240px minmax(0,1fr)}#map{height:550px;border-radius:13px;background:#0a203a;z-index:1}.analytics-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.metric{font-size:27px;font-weight:800}.meter{height:11px;background:#19344f;border-radius:10px;overflow:hidden}.meter span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--green))}.settings-grid{grid-template-columns:190px minmax(0,1fr) 230px}.side button{display:block;width:100%;margin:7px 0;text-align:left}.field{margin:14px 0}.field label{display:block;color:#b9cce1;margin-bottom:7px}.voice{width:62px;height:62px;border:0;border-radius:50%;background:#087cff;color:white;font-size:25px}.muted{color:var(--muted);font-size:13px}.log{color:#bcd5ed;line-height:1.8;padding-left:20px}footer{text-align:center;padding:18px;color:#7896b8;font-size:12px}#loginOverlay{position:fixed;inset:0;background:#020817ed;z-index:5000;display:none;align-items:center;justify-content:center;padding:18px}.login-card{width:100%;max-width:390px;background:linear-gradient(145deg,#0b203b,#061326);border:1px solid var(--line);border-radius:18px;padding:24px}.login-card label{display:block;margin:13px 0 6px;color:#b9cce1}.login-card .btn{width:100%;margin-top:15px}.notice{font-size:12px;color:#9bb4cf;line-height:1.5}@media(max-width:900px){.home-grid,.map-grid,.settings-grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}#map{height:420px}.robot-art{opacity:.35}}@media(max-width:540px){header{padding:12px}.brand{font-size:25px}main{padding:10px}nav{width:100%}nav button{flex:1;padding:9px 5px;font-size:12px}.stats,.analytics-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{min-height:290px}.robot-art{right:-8%;font-size:130px}}
-</style></head><body>
-<header><div class="brand">🤖 BUJJI<small>Smart Patrol Robot</small></div><nav><button class="active" data-page="home">⌂ Home</button><button data-page="mapPage">♧ Live Map</button><button data-page="analytics">▥ Analytics</button><button data-page="settings">⚙ Settings</button></nav><div style="display:flex;gap:10px;align-items:center"><div id="connection" class="offline">● Not Connected</div><button id="authButton" class="btn">Login</button></div></header>
-<main><section id="home" class="page active"><div class="grid home-grid"><div class="card hero"><div class="hero-copy"><h1>Explore. Navigate.<br>Protect.</h1><p>Your AI-Powered Smart Robot</p><div class="card"><strong>🟢 Robot Status</strong><br><span id="robotStatus">Waiting for connection</span></div></div><div class="robot-art">🚙</div></div><div class="card"><h3>Movement Control</h3><div class="pad"><span></span><button class="move" data-command="forward">↑</button><span></span><button class="move" data-command="left">←</button><button class="move stop" data-command="stop">■</button><button class="move" data-command="right">→</button><span></span><button class="move" data-command="backward">↓</button><span></span></div><label for="speed">Speed: <strong id="speedText">70%</strong></label><input id="speed" type="range" min="0" max="100" value="70"><hr style="border-color:#173b60"><center><button id="voiceButton" class="voice">🎙</button><p id="voiceStatus" class="muted">Tamil Voice Control</p></center></div><div class="grid stats"><div class="card stat">📍 GPS Location<strong id="gps">--</strong></div><div class="card stat">◉ GPS Speed<strong id="gpsSpeed">-- km/h</strong></div><div class="card stat">🛰 Satellites<strong id="satellites">--</strong></div><div class="card stat">◎ Distance Travelled<strong id="distance">-- km</strong></div></div></div></section>
-<section id="mapPage" class="page"><div class="grid map-grid"><div class="card"><h3>🟢 Live Tracking</h3><p>Latitude</p><h2 id="latitude">--</h2><p>Longitude</p><h2 id="longitude">--</h2><p>Speed</p><h2 id="mapSpeed">-- km/h</h2><p>Satellites</p><h2 id="mapSatellites">--</h2><p class="muted">GPS updates appear after robot sends location data.</p></div><div id="map"></div></div></section>
-<section id="analytics" class="page"><div class="grid analytics-grid"><div class="card"><h3>Ultrasonic Sensor</h3><div class="metric" id="obstacle">-- cm</div></div><div class="card"><h3>Servo Position</h3><div class="metric" id="servo">--°</div></div><div class="card"><h3>Left Encoder</h3><div class="metric" id="leftEncoder">--</div></div><div class="card"><h3>Right Encoder</h3><div class="metric" id="rightEncoder">--</div></div><div class="card"><h3>Motor Speed</h3><div class="metric" id="motorSpeed">--%</div><div class="meter"><span id="motorBar"></span></div></div><div class="card"><h3>Battery Level</h3><div class="metric" id="battery">--%</div><div class="meter"><span id="batteryBar"></span></div></div><div class="card"><h3>Activity Log</h3><ul class="log" id="activity"><li>Dashboard ready</li></ul></div><div class="card"><h3>Cloud Status</h3><p id="cloudInfo">Not connected</p></div></div></section>
-<section id="settings" class="page"><div class="grid settings-grid"><div class="card side"><h3>Settings</h3><button class="btn">⚙ Robot Settings</button><button>🎙 Voice &amp; Language</button><button>📍 GPS Settings</button><button>⚙ Motor Settings</button><button>ⓘ System Info</button></div><div class="card"><h2>⚙ Robot Settings</h2><div class="field"><label for="robotName">Robot Name</label><input id="robotName" value="BUJJI"></div><div class="field"><label for="language">Language</label><select id="language"><option value="ta-IN">Tamil (தமிழ்)</option><option value="en-IN">English</option></select></div><div class="field"><label for="autoMode">Auto Mode</label><select id="autoMode"><option value="false">OFF</option><option value="true">ON</option></select></div><div class="field"><label for="obstacleLimit">Obstacle Distance (cm)</label><select id="obstacleLimit"><option>15</option><option>20</option><option>25</option><option>30</option></select></div><button id="saveSettings" class="btn">Save Settings</button><p class="muted">Supabase Cloud · Login required</p></div><div class="card"><center><div style="font-size:60px">🤖</div><h3>BUJJI Assistant</h3></center><p>வணக்கம்! நான் BUJJI. உன் கட்டளைக்காகத் தயார்!</p><h3>Voice Commands</h3><p>“முன்னே போ”</p><p>“இடது திரும்பு”</p><p>“நிறுத்து”</p></div></div></section></main><footer>PROJECT BUJJI · Smart Patrol Robot</footer>
-<div id="loginOverlay"><div class="login-card"><h2>🤖 BUJJI Login</h2><p class="notice">உங்கள் Supabase account மூலம் Login செய்யவும்.</p><label>Email</label><input id="loginEmail" type="email" autocomplete="username" placeholder="Your email"><label>Password</label><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Your password"><button id="loginButton" class="btn">Login</button><p id="loginMessage" class="notice"></p></div></div>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
-(function(){"use strict";
+<html lang="ta">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BUJJI | Smart Patrol Robot</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--bg:#030b1b;--line:#17416b;--cyan:#00d9ff;--blue:#087cff;--green:#16e58b;--red:#f12750;--muted:#9bb4cf}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#102d55 0,#030b1b 55%);color:#edf7ff;font-family:Arial,Helvetica,sans-serif}
+button,input,select{font:inherit}
+button{cursor:pointer}
+header{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px 3%;background:#061329;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{font-size:30px;font-weight:800;letter-spacing:1px}
+.brand small{display:block;color:var(--cyan);font-size:13px}
+nav{display:flex;gap:7px;flex-wrap:wrap}
+nav button,.btn{background:#0b2442;color:#fff;border:1px solid #14518a;padding:10px 14px;border-radius:11px}
+nav button.active,.btn{background:linear-gradient(120deg,#078cff,#0648c9)}
+#connection{color:var(--green);font-weight:700}
+#connection.offline{color:#ffbd55}
+main{padding:18px;max-width:1500px;margin:auto}
+.page{display:none}
+.page.active{display:block}
+.grid{display:grid;gap:15px}
+.home-grid{grid-template-columns:minmax(0,1.6fr) minmax(250px,.7fr)}
+.card{background:linear-gradient(145deg,#0b203b,#061326);border:1px solid var(--line);border-radius:16px;padding:17px;min-width:0}
+.hero{min-height:320px;position:relative;overflow:hidden;display:flex;align-items:center;background:linear-gradient(110deg,#06152b,#0a3970,#06152b)}
+.hero h1{font-size:clamp(30px,4vw,46px);margin:0}
+.hero p{color:#b7d5f5}
+.robot-art{position:absolute;right:5%;font-size:clamp(100px,18vw,205px);filter:drop-shadow(0 0 25px #008cff);opacity:.9}
+.hero-copy{position:relative;z-index:1;max-width:390px}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;max-width:210px;margin:18px auto}
+.move{height:50px;border:0;border-radius:50%;background:#087cff;color:white;font-size:22px}
+.move.stop{background:var(--red)}
+.stats{grid-column:1/-1;grid-template-columns:repeat(4,minmax(0,1fr))}
+.stat{color:var(--muted);font-size:14px}
+.stat strong{display:block;color:white;font-size:20px;margin-top:8px;overflow-wrap:anywhere}
+input,select{background:#07182e;color:white;border:1px solid #24527b;border-radius:9px;padding:11px;width:100%}
+input[type=range]{padding:0;accent-color:var(--cyan)}
+.map-grid{grid-template-columns:240px minmax(0,1fr)}
+#map{height:550px;border-radius:13px;background:#0a203a;z-index:1}
+.analytics-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.metric{font-size:27px;font-weight:800}
+.meter{height:11px;background:#19344f;border-radius:10px;overflow:hidden}
+.meter span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--green))}
+.settings-grid{grid-template-columns:190px minmax(0,1fr) 230px}
+.side button{display:block;width:100%;margin:7px 0;text-align:left}
+.field{margin:14px 0}
+.field label{display:block;color:#b9cce1;margin-bottom:7px}
+.voice{width:62px;height:62px;border:0;border-radius:50%;background:#087cff;color:white;font-size:25px}
+.muted{color:var(--muted);font-size:13px}
+.log{color:#bcd5ed;line-height:1.8;padding-left:20px}
+footer{text-align:center;padding:18px;color:#7896b8;font-size:12px}
+#loginOverlay{position:fixed;inset:0;background:#020817ed;z-index:5000;display:none;align-items:center;justify-content:center;padding:18px}
+.login-card{width:100%;max-width:390px;background:linear-gradient(145deg,#0b203b,#061326);border:1px solid var(--line);border-radius:18px;padding:24px}
+.login-card label{display:block;margin:13px 0 6px;color:#b9cce1}
+.login-card .btn{width:100%;margin-top:15px}
+.notice{font-size:12px;color:#9bb4cf;line-height:1.5}
+@media(max-width:900px){
+.home-grid,.map-grid,.settings-grid{grid-template-columns:1fr}
+.stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+#map{height:420px}
+.robot-art{opacity:.35}
+}
+@media(max-width:540px){
+header{padding:12px}
+.brand{font-size:25px}
+main{padding:10px}
+nav{width:100%}
+nav button{flex:1;padding:9px 5px;font-size:12px}
+.stats,.analytics-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.hero{min-height:290px}
+.robot-art{right:-8%;font-size:130px}
+}
+</style>
+</head>
+<body>
+
+<header>
+<div class="brand">🤖 BUJJI<small>Smart Patrol Robot</small></div>
+<nav>
+<button class="active" data-page="home">⌂ Home</button>
+<button data-page="mapPage">♧ Live Map</button>
+<button data-page="analytics">▥ Analytics</button>
+<button data-page="settings">⚙ Settings</button>
+</nav>
+<div style="display:flex;gap:10px;align-items:center">
+<div id="connection" class="offline">● Not Connected</div>
+<button id="authButton" class="btn">Login</button>
+</div>
+</header>
+
+<main>
+<section id="home" class="page active">
+<div class="grid home-grid">
+<div class="card hero">
+<div class="hero-copy">
+<h1>Explore. Navigate.<br>Protect.</h1>
+<p>Your AI-Powered Smart Robot</p>
+<div class="card">
+<strong>🟢 Robot Status</strong><br>
+<span id="robotStatus">Waiting for connection</span>
+</div>
+</div>
+<div class="robot-art">🚙</div>
+</div>
+
+<div class="card">
+<h3>Movement Control</h3>
+<div class="pad">
+<span></span>
+<button class="move" data-command="forward">↑</button>
+<span></span>
+<button class="move" data-command="left">←</button>
+<button class="move stop" data-command="stop">■</button>
+<button class="move" data-command="right">→</button>
+<span></span>
+<button class="move" data-command="backward">↓</button>
+<span></span>
+</div>
+<label for="speed">Speed: <strong id="speedText">70%</strong></label>
+<input id="speed" type="range" min="0" max="100" value="70">
+<hr style="border-color:#173b60">
+<center>
+<button id="voiceButton" class="voice">🎙</button>
+<p id="voiceStatus" class="muted">Tamil Voice Control</p>
+</center>
+</div>
+
+<div class="grid stats">
+<div class="card stat">📍 GPS Location<strong id="gps">--</strong></div>
+<div class="card stat">◉ GPS Speed<strong id="gpsSpeed">-- km/h</strong></div>
+<div class="card stat">🛰 Satellites<strong id="satellites">--</strong></div>
+<div class="card stat">◎ Distance Travelled<strong id="distance">-- km</strong></div>
+</div>
+</div>
+</section>
+
+<section id="mapPage" class="page">
+<div class="grid map-grid">
+<div class="card">
+<h3>🟢 Live Tracking</h3>
+<p>Latitude</p><h2 id="latitude">--</h2>
+<p>Longitude</p><h2 id="longitude">--</h2>
+<p>Speed</p><h2 id="mapSpeed">-- km/h</h2>
+<p>Satellites</p><h2 id="mapSatellites">--</h2>
+<p class="muted">GPS updates appear after robot sends location data.</p>
+</div>
+<div id="map"></div>
+</div>
+</section>
+
+<section id="analytics" class="page">
+<div class="grid analytics-grid">
+<div class="card"><h3>Ultrasonic Sensor</h3><div class="metric" id="obstacle">-- cm</div></div>
+<div class="card"><h3>Servo Position</h3><div class="metric" id="servo">--°</div></div>
+<div class="card"><h3>Left Encoder</h3><div class="metric" id="leftEncoder">--</div></div>
+<div class="card"><h3>Right Encoder</h3><div class="metric" id="rightEncoder">--</div></div>
+<div class="card"><h3>Motor Speed</h3><div class="metric" id="motorSpeed">--%</div><div class="meter"><span id="motorBar"></span></div></div>
+<div class="card"><h3>Battery Level</h3><div class="metric" id="battery">--%</div><div class="meter"><span id="batteryBar"></span></div></div>
+<div class="card"><h3>Activity Log</h3><ul class="log" id="activity"><li>Dashboard ready</li></ul></div>
+<div class="card"><h3>Cloud Status</h3><p id="cloudInfo">Not connected</p></div>
+</div>
+</section>
+
+<section id="settings" class="page">
+<div class="grid settings-grid">
+<div class="card side">
+<h3>Settings</h3>
+<button class="btn">⚙ Robot Settings</button>
+<button>🎙 Voice &amp; Language</button>
+<button>📍 GPS Settings</button>
+<button>⚙ Motor Settings</button>
+<button>ⓘ System Info</button>
+</div>
+
+<div class="card">
+<h2>⚙ Robot Settings</h2>
+<div class="field">
+<label for="robotName">Robot Name</label>
+<input id="robotName" value="BUJJI">
+</div>
+<div class="field">
+<label for="language">Language</label>
+<select id="language">
+<option value="ta-IN">Tamil (தமிழ்)</option>
+<option value="en-IN">English</option>
+</select>
+</div>
+<div class="field">
+<label for="autoMode">Auto Mode</label>
+<select id="autoMode">
+<option value="false">OFF</option>
+<option value="true">ON</option>
+</select>
+</div>
+<div class="field">
+<label for="obstacleLimit">Obstacle Distance (cm)</label>
+<select id="obstacleLimit">
+<option>15</option><option>20</option><option>25</option><option>30</option>
+</select>
+</div>
+<button id="saveSettings" class="btn">Save Settings</button>
+<p class="muted">Supabase Cloud · Login required</p>
+</div>
+
+<div class="card">
+<center><div style="font-size:60px">🤖</div><h3>BUJJI Assistant</h3></center>
+<p>வணக்கம்! நான் BUJJI. உன் கட்டளைக்காகத் தயார்!</p>
+<h3>Voice Commands</h3>
+<p>“முன்னே போ”</p>
+<p>“இடது திரும்பு”</p>
+<p>“நிறுத்து”</p>
+</div>
+</div>
+</section>
+</main>
+
+<footer>PROJECT BUJJI · Smart Patrol Robot</footer>
+
+<div id="loginOverlay">
+<div class="login-card">
+<h2>🤖 BUJJI Login</h2>
+<p class="notice">உங்கள் Supabase account மூலம் Login செய்யவும்.</p>
+<label>Email</label>
+<input id="loginEmail" type="email" autocomplete="username" placeholder="Your email">
+<label>Password</label>
+<input id="loginPassword" type="password" autocomplete="current-password" placeholder="Your password">
+<button id="loginButton" class="btn">Login</button>
+<p id="loginMessage" class="notice"></p>
+</div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+(function(){
+"use strict";
+
 const SUPABASE_URL="https://ahkkurcccjomtgtrfxdo.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_x1kRHJr19wFR8L_OxGjsQg_3KcKrbNt";
-const $=id=>document.getElementById(id),db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);let user=null,channel=null,map=null,marker=null;
-function log(m){let li=document.createElement("li");li.textContent=new Date().toLocaleTimeString()+" — "+m;$("activity").prepend(li);while($("activity").children.length>8)$("activity").lastElementChild.remove()}
-function status(m,ok=false){$("connection").textContent="● "+m;$("connection").classList.toggle("offline",!ok);$("robotStatus").textContent=ok?"Cloud connected; waiting for robot data":m;$("cloudInfo").textContent=m}
-function loginShow(){$("loginOverlay").style.display="flex"}function loginHide(){$("loginOverlay").style.display="none"}
-document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));$(b.dataset.page).classList.add("active");document.querySelectorAll("[data-page]").forEach(x=>x.classList.remove("active"));b.classList.add("active");if(b.dataset.page==="mapPage"&&map)setTimeout(()=>map.invalidateSize(),100)}));
-$("speed").addEventListener("input",e=>$("speedText").textContent=e.target.value+"%");
-function update(d){if(!d)return;let lat=Number(d.latitude),lon=Number(d.longitude);if(d.latitude!=null&&d.longitude!=null&&Number.isFinite(lat)&&Number.isFinite(lon)&&Math.abs(lat)<=90&&Math.abs(lon)<=180&&!(lat===0&&lon===0)){$("gps").textContent=lat.toFixed(5)+", "+lon.toFixed(5);$("latitude").textContent=lat.toFixed(5);$("longitude").textContent=lon.toFixed(5);if(marker){marker.setLatLng([lat,lon]);map.setView([lat,lon],map.getZoom())}}
-[["speed","gpsSpeed"," km/h"],["satellites","satellites",""],["obstacle_cm","obstacle"," cm"],["servo_angle","servo","°"],["left_encoder","leftEncoder",""],["right_encoder","rightEncoder",""],["motor_speed","motorSpeed","%"],["battery","battery","%"]].forEach(([k,id,s])=>{if(d[k]!=null)$(id).textContent=d[k]+s});if(d.speed!=null)$("mapSpeed").textContent=d.speed+" km/h";if(d.satellites!=null)$("mapSatellites").textContent=d.satellites;if(d.motor_speed!=null)$("motorBar").style.width=Math.max(0,Math.min(100,Number(d.motor_speed)))+"%";if(d.battery!=null)$("batteryBar").style.width=Math.max(0,Math.min(100,Number(d.battery)))+"%";if(d.distance!=null)$("distance").textContent=d.distance+" km";if(d.event)log(d.event);if(d.auto_mode!=null)$("autoMode").value=String(d.auto_mode)}
-async function loadStatus(){let {data,error}=await db.from("robot_status").select("*").order("updated_at",{ascending:false}).limit(1);if(error){log("Status read error: "+error.message);return}if(data&&data.length)update(data[0])}
-function subscribe(){if(channel)db.removeChannel(channel);channel=db.channel("bujji-status").on("postgres_changes",{event:"*",schema:"public",table:"robot_status"},p=>{if(p.new)update(p.new)}).subscribe(s=>{if(s==="SUBSCRIBED"){status("Supabase Connected",true);log("Realtime connected")}else if(s==="CHANNEL_ERROR"||s==="TIMED_OUT"){status("Realtime error");log("Realtime: "+s)}})}
-async function send(cmd){if(!user){loginShow();return}let {error}=await db.from("robot_commands").insert({command:cmd,speed:cmd==="stop"?0:Number($("speed").value)});if(error){log("Command failed: "+error.message);alert("Command அனுப்ப முடியவில்லை: "+error.message);return}log("Command saved: "+cmd)}
-document.querySelectorAll("[data-command]").forEach(b=>b.addEventListener("click",()=>send(b.dataset.command)));
-$("loginButton").addEventListener("click",async()=>{let email=$("loginEmail").value.trim(),password=$("loginPassword").value;if(!email||!password){$("loginMessage").textContent="Email மற்றும் Password நிரப்பவும்.";return}$("loginButton").disabled=true;$("loginMessage").textContent="Login செய்கிறது...";let {data,error}=await db.auth.signInWithPassword({email,password});$("loginButton").disabled=false;if(error){$("loginMessage").textContent="Login தோல்வி: "+error.message;return}user=data.user;loginHide();$("authButton").textContent="Logout";status("Connecting...");await loadStatus();subscribe();log("Login successful")});
-$("authButton").addEventListener("click",async()=>{if(!user){loginShow();return}if(channel){await db.removeChannel(channel);channel=null}await db.auth.signOut();user=null;$("authButton").textContent="Login";status("Logged out");loginShow()});
-$("saveSettings").addEventListener("click",()=>{let s={name:$("robotName").value,language:$("language").value,autoMode:$("autoMode").value,obstacleLimit:$("obstacleLimit").value};localStorage.setItem("bujjiSettings",JSON.stringify(s));log("Settings saved on this browser");alert("Settings இந்த Browser-ல் சேமிக்கப்பட்டது. Auto Mode ESP32 firmware இணைத்த பிறகே செயல்படும்.")});
-try{let s=JSON.parse(localStorage.getItem("bujjiSettings")||"{}");if(s.name)$("robotName").value=s.name;if(s.language)$("language").value=s.language;if(s.autoMode!==undefined)$("autoMode").value=s.autoMode;if(s.obstacleLimit)$("obstacleLimit").value=s.obstacleLimit}catch(e){}
-$("voiceButton").addEventListener("click",()=>{let R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){$("voiceStatus").textContent="இந்த Browser-ல் Voice Recognition ஆதரவு இல்லை.";return}let r=new R();r.lang=$("language").value;r.continuous=false;r.interimResults=false;$("voiceStatus").textContent="கேட்கிறேன்...";r.onresult=e=>{let p=e.results[0][0].transcript.toLowerCase();$("voiceStatus").textContent="நீங்கள் சொன்னது: "+p;let c=null;if(/நிறுத்து|stop/.test(p))c="stop";else if(/முன்னே|நேராக|forward/.test(p))c="forward";else if(/பின்னே|பின்புறம்|backward/.test(p))c="backward";else if(/இடது|left/.test(p))c="left";else if(/வலது|right/.test(p))c="right";if(c)send(c);else $("voiceStatus").textContent+=" — கட்டளை புரியவில்லை"};r.onerror=()=>$("voiceStatus").textContent="Voice recognition error";r.start()});
-if(window.L){map=L.map("map").setView([11.1053,77.3411],15);L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"&copy; OpenStreetMap contributors"}).addTo(map);marker=L.marker([11.1053,77.3411]).addTo(map).bindPopup("BUJJI")}else $("map").textContent="Map library could not load. Check internet";
-db.auth.onAuthStateChange((event,session)=>{if(session&&session.user){user=session.user;loginHide();$("authButton").textContent="Logout";if(!channel){loadStatus();subscribe()}}else{user=null;if(channel){db.removeChannel(channel);channel=null}$("authButton").textContent="Login";status("Not Connected");loginShow()}});window.addEventListener("beforeunload",()=>{if(channel)db.removeChannel(channel)});
+
+const $=id=>document.getElementById(id);
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+
+let user=null,channel=null,map=null,marker=null;
+
+function log(m){
+let li=document.createElement("li");
+li.textContent=new Date().toLocaleTimeString()+" — "+m;
+$("activity").prepend(li);
+while($("activity").children.length>8)$("activity").lastElementChild.remove();
+}
+
+function status(m,ok=false){
+$("connection").textContent="● "+m;
+$("connection").classList.toggle("offline",!ok);
+$("robotStatus").textContent=ok?"Cloud connected; waiting for robot data":m;
+$("cloudInfo").textContent=m;
+}
+
+function loginShow(){$("loginOverlay").style.display="flex"}
+function loginHide(){$("loginOverlay").style.display="none"}
+
+document.querySelectorAll("[data-page]").forEach(b=>{
+b.addEventListener("click",()=>{
+document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+$(b.dataset.page).classList.add("active");
+document.querySelectorAll("[data-page]").forEach(x=>x.classList.remove("active"));
+b.classList.add("active");
+if(b.dataset.page==="mapPage"&&map)setTimeout(()=>map.invalidateSize(),100);
+});
+});
+
+$("speed").addEventListener("input",e=>{
+$("speedText").textContent=e.target.value+"%";
+});
+
+function update(d){
+if(!d)return;
+
+let lat=Number(d.latitude),lon=Number(d.longitude);
+
+if(d.latitude!=null&&d.longitude!=null&&Number.isFinite(lat)&&Number.isFinite(lon)&&Math.abs(lat)<=90&&Math.abs(lon)<=180&&!(lat===0&&lon===0)){
+$("gps").textContent=lat.toFixed(5)+", "+lon.toFixed(5);
+$("latitude").textContent=lat.toFixed(5);
+$("longitude").textContent=lon.toFixed(5);
+if(marker){
+marker.setLatLng([lat,lon]);
+map.setView([lat,lon],map.getZoom());
+}
+}
+
+[
+["speed","gpsSpeed"," km/h"],
+["satellites","satellites",""],
+["obstacle_cm","obstacle"," cm"],
+["servo_angle","servo","°"],
+["left_encoder","leftEncoder",""],
+["right_encoder","rightEncoder",""],
+["motor_speed","motorSpeed","%"],
+["battery","battery","%"]
+].forEach(([k,id,s])=>{
+if(d[k]!=null)$(id).textContent=d[k]+s;
+});
+
+if(d.speed!=null)$("mapSpeed").textContent=d.speed+" km/h";
+if(d.satellites!=null)$("mapSatellites").textContent=d.satellites;
+
+if(d.motor_speed!=null)
+$("motorBar").style.width=Math.max(0,Math.min(100,Number(d.motor_speed)))+"%";
+
+if(d.battery!=null)
+$("batteryBar").style.width=Math.max(0,Math.min(100,Number(d.battery)))+"%";
+
+if(d.distance!=null)$("distance").textContent=d.distance+" km";
+if(d.event)log(d.event);
+if(d.auto_mode!=null)$("autoMode").value=String(d.auto_mode);
+}
+
+async function loadStatus(){
+let {data,error}=await db.from("robot_status").select("*").order("updated_at",{ascending:false}).limit(1);
+if(error){
+log("Status read error: "+error.message);
+return;
+}
+if(data&&data.length)update(data[0]);
+}
+
+function subscribe(){
+if(channel)db.removeChannel(channel);
+
+channel=db.channel("bujji-status")
+.on("postgres_changes",{
+event:"*",
+schema:"public",
+table:"robot_status"
+},p=>{
+if(p.new)update(p.new);
+})
+.subscribe(s=>{
+if(s==="SUBSCRIBED"){
+status("Supabase Connected",true);
+log("Realtime connected");
+}else if(s==="CHANNEL_ERROR"||s==="TIMED_OUT"){
+status("Realtime error");
+log("Realtime: "+s);
+}
+});
+}
+
+async function send(cmd){
+if(!user){
+loginShow();
+return;
+}
+
+let {error}=await db.from("robot_commands").insert({
+command:cmd,
+speed:cmd==="stop"?0:Number($("speed").value)
+});
+
+if(error){
+log("Command failed: "+error.message);
+alert("Command அனுப்ப முடியவில்லை: "+error.message);
+return;
+}
+
+log("Command saved: "+cmd);
+}
+
+document.querySelectorAll("[data-command]").forEach(b=>{
+b.addEventListener("click",()=>send(b.dataset.command));
+});
+
+$("loginButton").addEventListener("click",async()=>{
+let email=$("loginEmail").value.trim();
+let password=$("loginPassword").value;
+
+if(!email||!password){
+$("loginMessage").textContent="Email மற்றும் Password நிரப்பவும்.";
+return;
+}
+
+$("loginButton").disabled=true;
+$("loginMessage").textContent="Login செய்கிறது...";
+
+let {data,error}=await db.auth.signInWithPassword({email,password});
+
+$("loginButton").disabled=false;
+
+if(error){
+$("loginMessage").textContent="Login தோல்வி: "+error.message;
+return;
+}
+
+user=data.user;
+loginHide();
+$("authButton").textContent="Logout";
+status("Connecting...");
+await loadStatus();
+subscribe();
+log("Login successful");
+});
+
+$("authButton").addEventListener("click",async()=>{
+if(!user){
+loginShow();
+return;
+}
+
+if(channel){
+await db.removeChannel(channel);
+channel=null;
+}
+
+await db.auth.signOut();
+user=null;
+$("authButton").textContent="Login";
+status("Logged out");
+loginShow();
+});
+
+$("saveSettings").addEventListener("click",()=>{
+let s={
+name:$("robotName").value,
+language:$("language").value,
+autoMode:$("autoMode").value,
+obstacleLimit:$("obstacleLimit").value
+};
+
+localStorage.setItem("bujjiSettings",JSON.stringify(s));
+log("Settings saved on this browser");
+alert("Settings இந்த Browser-ல் சேமிக்கப்பட்டது. Auto Mode ESP32 firmware இணைத்த பிறகே செயல்படும்.");
+});
+
+try{
+let s=JSON.parse(localStorage.getItem("bujjiSettings")||"{}");
+if(s.name)$("robotName").value=s.name;
+if(s.language)$("language").value=s.language;
+if(s.autoMode!==undefined)$("autoMode").value=s.autoMode;
+if(s.obstacleLimit)$("obstacleLimit").value=s.obstacleLimit;
+}catch(e){}
+
+$("voiceButton").addEventListener("click",()=>{
+let R=window.SpeechRecognition||window.webkitSpeechRecognition;
+
+if(!R){
+$("voiceStatus").textContent="இந்த Browser-ல் Voice Recognition ஆதரவு இல்லை.";
+return;
+}
+
+let r=new R();
+r.lang=$("language").value;
+r.continuous=false;
+r.interimResults=false;
+
+$("voiceStatus").textContent="கேட்கிறேன்...";
+
+r.onresult=e=>{
+let p=e.results[0][0].transcript.toLowerCase();
+$("voiceStatus").textContent="நீங்கள் சொன்னது: "+p;
+
+let c=null;
+
+if(/நிறுத்து|stop/.test(p))c="stop";
+else if(/முன்னே|நேராக|forward/.test(p))c="forward";
+else if(/பின்னே|பின்புறம்|backward/.test(p))c="backward";
+else if(/இடது|left/.test(p))c="left";
+else if(/வலது|right/.test(p))c="right";
+
+if(c)send(c);
+else $("voiceStatus").textContent+=" — கட்டளை புரியவில்லை";
+};
+
+r.onerror=()=>$("voiceStatus").textContent="Voice recognition error";
+r.start();
+});
+
+if(window.L){
+map=L.map("map").setView([11.1053,77.3411],15);
+
+L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{
+maxZoom:19,
+attribution:"&copy; OpenStreetMap contributors"
+}).addTo(map);
+
+marker=L.marker([11.1053,77.3411]).addTo(map).bindPopup("BUJJI");
+}else{
+$("map").textContent="Map library could not load. Check internet";
+}
+
+db.auth.onAuthStateChange((event,session)=>{
+if(session&&session.user){
+user=session.user;
+loginHide();
+$("authButton").textContent="Logout";
+
+if(!channel){
+loadStatus();
+subscribe();
+}
+}else{
+user=null;
+
+if(channel){
+db.removeChannel(channel);
+channel=null;
+}
+
+$("authButton").textContent="Login";
+status("Not Connected");
+loginShow();
+}
+});
+
+window.addEventListener("beforeunload",()=>{
+if(channel)db.removeChannel(channel);
+});
+
 })();
-</script></body></html>
+</script>
+</body>
+</html>
