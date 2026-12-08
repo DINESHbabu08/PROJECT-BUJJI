@@ -1,112 +1,426 @@
 <!doctype html>
-<html lang="en">
+<html lang="ta">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#061329">
-<title>PROJECT BUJJI | Smart Patrol Robot</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BUJJI | Smart Patrol Robot</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#050d1c;--panel:#0b1930;--panel2:#102442;--cyan:#00dfff;--blue:#087cff;--green:#13e78c;--red:#ff365f;--text:#eef8ff;--muted:#8daac6;--border:rgba(0,205,255,.22)}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#102b50 0%,#050d1c 65%);color:var(--text);font-family:Inter,Arial,sans-serif;min-height:100vh}button,input,select{font:inherit}button{cursor:pointer}
-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:15px;padding:17px 24px;background:rgba(4,13,29,.96);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:1000}
-.brand{display:flex;align-items:center;gap:12px}.brand-icon{font-size:39px;filter:drop-shadow(0 0 10px #00dfff)}.brand-name{font-family:Orbitron,sans-serif;font-size:26px;font-weight:800;letter-spacing:2px}.brand-sub{color:var(--cyan);font-size:11px;margin-top:3px}
-.nav{display:flex;gap:7px;flex-wrap:wrap}.nav button{color:#b9cee3;background:transparent;border:1px solid transparent;border-radius:9px;padding:11px 14px;font-size:12px}.nav button.active,.nav button:hover{background:linear-gradient(110deg,#0864c9,#078bdf);color:white;box-shadow:0 0 18px #007cff55}
-.connection{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--muted)}.connection-dot{width:9px;height:9px;border-radius:50%;background:#ffb83f}.connection-dot.online{background:var(--green);box-shadow:0 0 10px var(--green)}
-main{max-width:1500px;margin:auto;padding:22px}.page{display:none;animation:fade .3s ease}.page.active{display:block}@keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
-.heading{font-family:Orbitron,sans-serif;font-size:16px;letter-spacing:1.5px;margin:5px 0 18px;color:var(--cyan)}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
-.card{background:linear-gradient(145deg,rgba(17,39,68,.96),rgba(7,21,42,.98));border:1px solid var(--border);border-radius:15px;padding:17px;box-shadow:0 8px 30px #0003;min-width:0}.card-title{font-size:13px;font-weight:700;margin-bottom:14px}.metric-label{font-size:11px;color:var(--muted)}.metric-value{font-family:Orbitron,sans-serif;font-size:23px;margin-top:12px;color:var(--cyan);overflow-wrap:anywhere}.metric-small{font-size:10px;color:var(--muted);margin-top:7px}
-.hero-grid{display:grid;grid-template-columns:1.35fr .8fr;gap:15px;margin-bottom:15px}.hero{min-height:310px;display:flex;align-items:center;justify-content:space-around;gap:15px;flex-wrap:wrap;background:radial-gradient(ellipse at 60% 50%,#124c7a,#0b1d39 60%,#07152b);overflow:hidden}.hero-copy{max-width:240px}.hero-copy h1{font-size:29px;line-height:1.2;margin:0 0 12px}.hero-copy h1 span{color:var(--cyan)}.hero-copy p{font-size:13px;color:#a9c6e0;line-height:1.7}.robot-art{font-size:112px;filter:drop-shadow(0 0 22px #00dfff66);animation:float 3s ease-in-out infinite}@keyframes float{50%{transform:translateY(-9px)}}
-.status-box{border:1px solid var(--border);border-radius:12px;padding:13px;background:#06152bcc;margin-top:14px;font-size:12px}.online-text{color:var(--green)}.offline-text{color:#ffbd50}
-.split{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin:15px 0}.control-pad{display:grid;grid-template-columns:repeat(3,64px);gap:9px;justify-content:center;margin:22px auto}.control-pad button{height:56px;border:1px solid #159cfa88;border-radius:13px;background:linear-gradient(145deg,#075bb0,#0b3671);color:white;font-size:23px;box-shadow:0 0 13px #007cff22}.control-pad button:hover{filter:brightness(1.3)}.control-pad .stop{background:linear-gradient(145deg,#d51b46,#79112d);border-color:#ff527b}
-.action-row{display:flex;justify-content:center;gap:9px;flex-wrap:wrap}.action{border:1px solid var(--border);background:#102d4b;color:#dff7ff;padding:10px 14px;border-radius:9px;font-size:11px}.action.selected{background:#075e9b;border-color:var(--cyan)}.range{width:100%;accent-color:var(--cyan);margin:15px 0}.range-label{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}
-.voice-area{text-align:center;padding:12px}.mic{width:70px;height:70px;border-radius:50%;font-size:29px;color:white;background:linear-gradient(145deg,#087bda,#123a80);border:1px solid #00dfff88;box-shadow:0 0 25px #007cff55}.mic.listening{animation:pulse 1s infinite}@keyframes pulse{50%{box-shadow:0 0 35px #00dfff}}#voiceResult{font-size:12px;color:var(--muted);min-height:25px;margin-top:12px}
-.log{height:160px;overflow:auto;font-size:11px;color:#a9c5df;line-height:1.9;white-space:pre-wrap}.log div{border-bottom:1px solid #ffffff0b;padding:5px 0}.log .good{color:var(--green)}.log .warn{color:#ffc65c}
-#map{height:470px;width:100%;border-radius:12px;z-index:1}.map-layout{display:grid;grid-template-columns:250px 1fr;gap:15px}.gps-number{font-family:Orbitron,sans-serif;font-size:17px;color:var(--cyan);margin:8px 0 17px;overflow-wrap:anywhere}.map-status{color:var(--green);font-size:12px}
-.sensor-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.sensor{min-height:120px}.sensor-icon{font-size:25px}.sensor-value{font-family:Orbitron,sans-serif;font-size:24px;color:var(--cyan);margin-top:10px}.bar{height:9px;background:#263d59;border-radius:9px;overflow:hidden;margin-top:12px}.bar-fill{height:100%;width:0;background:linear-gradient(90deg,#00dfff,#1683ff);border-radius:9px}
-.setting-row{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:15px 0;border-bottom:1px solid var(--border);font-size:12px}input[type=text],input[type=url],select{background:#06172c;border:1px solid #275174;color:white;padding:11px;border-radius:8px;width:100%;max-width:340px}label{font-size:12px;color:#c3d9ec}.form-group{margin:15px 0}.form-group input,.form-group select{display:block;margin-top:8px}.small-note{font-size:11px;color:#f2c66b;line-height:1.6;margin-top:12px}.primary{background:linear-gradient(100deg,#0876df,#0750d5);border:0;border-radius:9px;color:white;padding:12px 17px;font-weight:600}.danger-button{background:#9c1739;border:1px solid #ff5578;color:white;padding:12px 18px;border-radius:9px}.footer{text-align:center;color:#647f9b;font-size:10px;padding:28px}
-@media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero-grid,.map-layout{grid-template-columns:1fr}}
-@media(max-width:600px){header{padding:13px}.brand-name{font-size:20px}.nav{width:100%;overflow-x:auto;flex-wrap:nowrap}.nav button{white-space:nowrap}main{padding:13px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.split{grid-template-columns:1fr}.hero-copy h1{font-size:23px}.robot-art{font-size:80px}#map{height:350px}.card{padding:13px}.metric-value{font-size:18px}.setting-row{align-items:flex-start;flex-direction:column}input[type=text],input[type=url],select{max-width:100%}}
+:root{--bg:#030b1b;--line:#17416b;--cyan:#00d9ff;--blue:#087cff;--green:#16e58b;--red:#f12750;--muted:#9bb4cf}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#102d55 0,#030b1b 55%);color:#edf7ff;font-family:Arial,Helvetica,sans-serif}
+button,input,select{font:inherit}button{cursor:pointer}
+header{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px 3%;background:#061329;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{font-size:30px;font-weight:800;letter-spacing:1px}
+.brand small{display:block;color:var(--cyan);font-size:13px}
+nav{display:flex;gap:7px;flex-wrap:wrap}
+nav button,.btn{background:#0b2442;color:#fff;border:1px solid #14518a;padding:10px 14px;border-radius:11px}
+nav button.active,.btn{background:linear-gradient(120deg,#078cff,#0648c9)}
+#connection{color:var(--green);font-weight:700}
+#connection.offline{color:#ffbd55}
+main{padding:18px;max-width:1500px;margin:auto}
+.page{display:none}.page.active{display:block}
+.grid{display:grid;gap:15px}
+.home-grid{grid-template-columns:minmax(0,1.6fr) minmax(250px,.7fr)}
+.card{background:linear-gradient(145deg,#0b203b,#061326);border:1px solid var(--line);border-radius:16px;padding:17px;min-width:0}
+.hero{min-height:320px;position:relative;overflow:hidden;display:flex;align-items:center;background:linear-gradient(110deg,#06152b,#0a3970,#06152b)}
+.hero h1{font-size:clamp(30px,4vw,46px);margin:0}
+.hero p{color:#b7d5f5}
+.robot-art{position:absolute;right:5%;font-size:clamp(100px,18vw,205px);filter:drop-shadow(0 0 25px #008cff);opacity:.9}
+.hero-copy{position:relative;z-index:1;max-width:390px}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;max-width:210px;margin:18px auto}
+.move{height:50px;border:0;border-radius:50%;background:#087cff;color:white;font-size:22px}
+.move.stop{background:var(--red)}
+.stats{grid-column:1/-1;grid-template-columns:repeat(4,minmax(0,1fr))}
+.stat{color:var(--muted);font-size:14px}
+.stat strong{display:block;color:white;font-size:20px;margin-top:8px;overflow-wrap:anywhere}
+input,select{background:#07182e;color:white;border:1px solid #24527b;border-radius:9px;padding:11px;width:100%}
+input[type=range]{padding:0;accent-color:var(--cyan)}
+.map-grid{grid-template-columns:240px minmax(0,1fr)}
+#map{height:550px;border-radius:13px;background:#0a203a;z-index:1}
+.analytics-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.metric{font-size:27px;font-weight:800}
+.meter{height:11px;background:#19344f;border-radius:10px;overflow:hidden}
+.meter span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--green))}
+.settings-grid{grid-template-columns:190px minmax(0,1fr) 230px}
+.side button{display:block;width:100%;margin:7px 0;text-align:left}
+.field{margin:14px 0}
+.field label{display:block;color:#b9cce1;margin-bottom:7px}
+.voice{width:62px;height:62px;border:0;border-radius:50%;background:#087cff;color:white;font-size:25px}
+.muted{color:var(--muted);font-size:13px}
+.log{color:#bcd5ed;line-height:1.8;padding-left:20px}
+footer{text-align:center;padding:18px;color:#7896b8;font-size:12px}
+@media(max-width:900px){
+.home-grid,.map-grid,.settings-grid{grid-template-columns:1fr}
+.stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+#map{height:420px}.robot-art{opacity:.35}
+}
+@media(max-width:540px){
+header{padding:12px}.brand{font-size:25px}main{padding:10px}
+nav{width:100%}
+nav button{flex:1;padding:9px 5px;font-size:12px}
+.stats,.analytics-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.hero{min-height:290px}.robot-art{right:-8%;font-size:130px}
+}
 </style>
 </head>
 <body>
+
 <header>
- <div class="brand"><div class="brand-icon">🤖</div><div><div class="brand-name">BUJJI</div><div class="brand-sub">SMART PATROL ROBOT</div></div></div>
- <nav class="nav">
-  <button class="active" data-page="home" onclick="showPage('home',this)">⌂ Home</button>
-  <button data-page="liveMap" onclick="showPage('liveMap',this)">◎ Live Map</button>
-  <button data-page="analytics" onclick="showPage('analytics',this)">▥ Analytics</button>
-  <button data-page="settings" onclick="showPage('settings',this)">⚙ Settings</button>
- </nav>
- <div class="connection"><span class="connection-dot" id="connectionDot"></span><span id="connectionText">Not Connected</span> 📶</div>
+<div class="brand">🤖 BUJJI<small>Smart Patrol Robot</small></div>
+<nav>
+<button class="active" type="button" data-page="home">⌂ Home</button>
+<button type="button" data-page="mapPage">♧ Live Map</button>
+<button type="button" data-page="analytics">▥ Analytics</button>
+<button type="button" data-page="settings">⚙ Settings</button>
+</nav>
+<div id="connection" class="offline">● Not Connected</div>
 </header>
+
 <main>
-<section class="page active" id="home">
- <div class="heading">BUJJI CONTROL CENTER</div>
- <div class="hero-grid">
-  <div class="card hero"><div class="hero-copy"><h1>Explore.<br>Navigate.<br><span>Protect.</span></h1><p>Your Smart Patrol Robot</p><div class="status-box"><b>Robot Status</b><div style="font-size:17px;margin-top:8px" id="heroStatus" class="offline-text">● Offline</div><div class="metric-small">Waiting for ESP32 connection</div></div></div><div class="robot-art">🤖</div></div>
-  <div class="card"><div class="card-title">MOVEMENT CONTROL</div><div class="control-pad"><div></div><button onclick="sendCommand('forward')">↑</button><div></div><button onclick="sendCommand('left')">←</button><button class="stop" onclick="sendCommand('stop')">■</button><button onclick="sendCommand('right')">→</button><div></div><button onclick="sendCommand('backward')">↓</button><div></div></div>
-   <div class="range-label"><span>Motor Speed</span><b id="speedValue">50%</b></div><input class="range" type="range" min="0" max="100" value="50" id="speedRange" oninput="$('speedValue').textContent=this.value+'%'">
-   <div class="action-row"><button class="action selected" id="manualBtn" onclick="changeMode('manual')">Manual</button><button class="action" id="autoBtn" onclick="changeMode('auto')">Auto Mode</button></div>
-   <p class="small-note">Test with wheels raised. Keep the physical power cutoff accessible.</p>
-  </div>
- </div>
- <div class="grid">
-  <div class="card"><div class="metric-label">GPS LOCATION</div><div class="metric-value" id="homeLat">--</div><div class="metric-small" id="homeLng">Waiting for GPS</div></div>
-  <div class="card"><div class="metric-label">GPS SPEED</div><div class="metric-value" id="homeSpeed">-- km/h</div><div class="metric-small">Live telemetry</div></div>
-  <div class="card"><div class="metric-label">SATELLITES</div><div class="metric-value" id="homeSats">--</div><div class="metric-small">GPS signal</div></div>
-  <div class="card"><div class="metric-label">DISTANCE TRAVELLED</div><div class="metric-value" id="homeDistance">--</div><div class="metric-small">From encoder data</div></div>
- </div>
- <div class="split"><div class="card"><div class="card-title">VOICE CONTROL</div><div class="voice-area"><button class="mic" id="micButton" onclick="startVoice()">🎙</button><div id="voiceResult">Press microphone and speak</div><div class="metric-small">Tamil / English voice commands</div></div></div><div class="card"><div class="card-title">ACTIVITY LOG</div><div class="log" id="activityLog"><div class="warn">Dashboard initialized</div><div>Waiting for robot telemetry</div></div></div></div>
- <div class="card"><button class="danger-button" style="width:100%" onclick="sendCommand('stop')">■ EMERGENCY STOP</button></div>
+<section id="home" class="page active">
+<div class="grid home-grid">
+<div class="card hero">
+<div class="hero-copy">
+<h1>Explore. Navigate.<br>Protect.</h1>
+<p>Your AI-Powered Smart Robot</p>
+<div class="card"><strong>🟢 Robot Status</strong><br><span id="robotStatus">Waiting for connection</span></div>
+</div>
+<div class="robot-art">🚙</div>
+</div>
+
+<div class="card">
+<h3>Movement Control</h3>
+<div class="pad">
+<span></span><button class="move" data-command="forward">↑</button><span></span>
+<button class="move" data-command="left">←</button>
+<button class="move stop" data-command="stop">■</button>
+<button class="move" data-command="right">→</button>
+<span></span><button class="move" data-command="backward">↓</button><span></span>
+</div>
+<label for="speed">Speed: <strong id="speedText">70%</strong></label>
+<input id="speed" type="range" min="0" max="100" value="70">
+<hr style="border-color:#173b60">
+<center>
+<button id="voiceButton" class="voice">🎙</button>
+<p id="voiceStatus" class="muted">Tamil Voice Control</p>
+</center>
+</div>
+
+<div class="grid stats">
+<div class="card stat">📍 GPS Location<strong id="gps">--</strong></div>
+<div class="card stat">◉ GPS Speed<strong id="gpsSpeed">-- km/h</strong></div>
+<div class="card stat">🛰 Satellites<strong id="satellites">--</strong></div>
+<div class="card stat">◎ Distance Travelled<strong id="distance">-- km</strong></div>
+</div>
+</div>
 </section>
-<section class="page" id="liveMap"><div class="heading">LIVE GPS TRACKING</div><div class="map-layout"><div class="card"><div class="card-title">BUJJI LOCATION</div><div class="metric-label">LATITUDE</div><div class="gps-number" id="mapLat">--</div><div class="metric-label">LONGITUDE</div><div class="gps-number" id="mapLng">--</div><div class="metric-label">SPEED</div><div class="gps-number" id="mapSpeed">-- km/h</div><div class="metric-label">SATELLITES</div><div class="gps-number" id="mapSats">--</div><div class="map-status" id="gpsStatus">● Waiting for GPS data</div><p class="small-note">Live tracking begins after ESP32 sends valid GPS telemetry.</p></div><div class="card"><div id="map"></div></div></div></section>
-<section class="page" id="analytics"><div class="heading">SENSOR ANALYTICS</div><div class="sensor-grid">
- <div class="card sensor"><div class="sensor-icon">📡</div><div class="metric-label">ULTRASONIC DISTANCE</div><div class="sensor-value" id="distanceValue">-- cm</div><div class="metric-small" id="obstacleStatus">Waiting for sensor</div></div>
- <div class="card sensor"><div class="sensor-icon">⚙️</div><div class="metric-label">SERVO POSITION</div><div class="sensor-value" id="servoValue">--°</div><div class="metric-small">SG90 servo</div></div>
- <div class="card sensor"><div class="sensor-icon">◉</div><div class="metric-label">LEFT ENCODER</div><div class="sensor-value" id="leftEncoder">--</div><div class="metric-small">Pulses</div></div>
- <div class="card sensor"><div class="sensor-icon">◉</div><div class="metric-label">RIGHT ENCODER</div><div class="sensor-value" id="rightEncoder">--</div><div class="metric-small">Pulses</div></div>
- <div class="card sensor"><div class="sensor-icon">⚡</div><div class="metric-label">MOTOR SPEED</div><div class="sensor-value" id="motorSpeed">--%</div><div class="bar"><div class="bar-fill" id="motorBar"></div></div></div>
- <div class="card sensor"><div class="sensor-icon">🔋</div><div class="metric-label">BATTERY LEVEL</div><div class="sensor-value" id="batteryValue">--%</div><div class="bar"><div class="bar-fill" id="batteryBar"></div></div></div>
- </div><div class="card" style="margin-top:15px"><div class="card-title">SYSTEM TELEMETRY</div><div class="log" id="telemetryLog">Waiting for ESP32 data...</div></div></section>
-<section class="page" id="settings"><div class="heading">ROBOT SETTINGS</div>
- <div class="card"><div class="card-title">DIRECT WI-FI CONNECTION</div><div class="form-group"><label>ESP32 Local URL</label><input type="url" id="localUrl" placeholder="http://192.168.4.1"></div><button class="primary" onclick="connectDirect()">CONNECT DIRECT WI-FI</button><p class="small-note">Requires ESP32 API endpoints and correct CORS configuration. HTTPS GitHub Pages may block plain HTTP requests in some browsers.</p></div>
- <div class="card" style="margin-top:15px"><div class="card-title">CLOUD CONNECTION</div><div class="form-group"><label>Cloud API URL</label><input type="url" id="cloudUrl" placeholder="https://your-secure-cloud-api"></div><div class="form-group"><label>Cloud Access Token (session only)</label><input type="text" id="cloudToken" placeholder="Enter token when configured"></div><button class="primary" onclick="connectCloud()">CONNECT CLOUD</button><p class="small-note">Never store permanent secrets in a public GitHub HTML file.</p></div>
- <div class="card" style="margin-top:15px"><div class="card-title">ROBOT CONFIGURATION</div><div class="setting-row"><label>Robot Name</label><input type="text" id="robotName" value="BUJJI"></div><div class="setting-row"><label>Language</label><select id="language"><option value="ta-IN">Tamil (தமிழ்)</option><option value="en-IN">English (India)</option></select></div><div class="setting-row"><label>Obstacle Alert Distance</label><select id="obstacleLimit"><option value="15">15 cm</option><option value="20" selected>20 cm</option><option value="30">30 cm</option><option value="40">40 cm</option></select></div><button class="primary" onclick="saveSettings()">SAVE SETTINGS</button></div>
- <div class="card" style="margin-top:15px"><div class="card-title">SAFETY CONTROL</div><button class="danger-button" style="width:100%" onclick="sendCommand('stop')">■ EMERGENCY STOP</button><p class="small-note">Network STOP is not a substitute for a physical emergency power cutoff. Add an independent ESP32 motor timeout.</p></div>
+
+<section id="mapPage" class="page">
+<div class="grid map-grid">
+<div class="card">
+<h3>🟢 Live Tracking</h3>
+<p>Latitude</p><h2 id="latitude">--</h2>
+<p>Longitude</p><h2 id="longitude">--</h2>
+<p>Speed</p><h2 id="mapSpeed">-- km/h</h2>
+<p>Satellites</p><h2 id="mapSatellites">--</h2>
+<p class="muted">GPS updates appear after the robot sends location data.</p>
+</div>
+<div id="map"></div>
+</div>
+</section>
+
+<section id="analytics" class="page">
+<div class="grid analytics-grid">
+<div class="card"><h3>Ultrasonic Sensor</h3><div class="metric" id="obstacle">-- cm</div></div>
+<div class="card"><h3>Servo Position</h3><div class="metric" id="servo">--°</div></div>
+<div class="card"><h3>Left Encoder</h3><div class="metric" id="leftEncoder">--</div></div>
+<div class="card"><h3>Right Encoder</h3><div class="metric" id="rightEncoder">--</div></div>
+<div class="card"><h3>Motor Speed</h3><div class="metric" id="motorSpeed">--%</div><div class="meter"><span id="motorBar"></span></div></div>
+<div class="card"><h3>Battery Level</h3><div class="metric" id="battery">--%</div><div class="meter"><span id="batteryBar"></span></div></div>
+<div class="card"><h3>Activity Log</h3><ul class="log" id="activity"><li>Dashboard ready</li></ul></div>
+<div class="card"><h3>Cloud Status</h3><p id="cloudInfo">Not connected</p></div>
+</div>
+</section>
+
+<section id="settings" class="page">
+<div class="grid settings-grid">
+<div class="card side">
+<h3>Settings</h3>
+<button class="btn" type="button">⚙ Robot Settings</button>
+<button type="button">🎙 Voice &amp; Language</button>
+<button type="button">📍 GPS Settings</button>
+<button type="button">⚙ Motor Settings</button>
+<button type="button">ⓘ System Info</button>
+</div>
+
+<div class="card">
+<h2>⚙ Robot Settings</h2>
+<div class="field"><label for="robotName">Robot Name</label><input id="robotName" value="BUJJI"></div>
+<div class="field"><label for="language">Language</label>
+<select id="language"><option value="ta-IN">Tamil (தமிழ்)</option><option value="en-IN">English</option></select></div>
+<div class="field"><label for="autoMode">Auto Mode</label>
+<select id="autoMode"><option value="false">OFF</option><option value="true">ON</option></select></div>
+<div class="field"><label for="obstacleLimit">Obstacle Distance (cm)</label>
+<select id="obstacleLimit"><option>15</option><option>20</option><option>25</option><option>30</option></select></div>
+<div class="field"><label for="cloudUrl">Cloud WebSocket URL (WSS)</label><input id="cloudUrl" placeholder="wss://your-cloud-server"></div>
+<div class="field"><label for="token">Access Token</label><input id="token" type="password" placeholder="Cloud access token"></div>
+<button id="saveSettings" class="btn" type="button">Save Settings</button>
+<button id="connectCloud" class="btn" type="button">Connect Cloud</button>
+</div>
+
+<div class="card">
+<center><div style="font-size:60px">🤖</div><h3>BUJJI Assistant</h3></center>
+<p>வணக்கம்! நான் BUJJI. உன் கட்டளைக்காகத் தயார்!</p>
+<h3>Voice Commands</h3>
+<p>“முன்னே போ”</p><p>“இடது திரும்பு”</p><p>“நிறுத்து”</p>
+</div>
+</div>
 </section>
 </main>
-<footer class="footer">PROJECT BUJJI • SMART PATROL ROBOT • CONTROL DASHBOARD</footer>
+
+<footer>PROJECT BUJJI · Smart Patrol Robot</footer>
+
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-/*
-ESP32 API contract (must be implemented separately on ESP32):
-GET  /api/status -> {online:true,gps:{valid:true,lat:11.1,lng:77.3,speed:0,satellites:8},distance:2.5,distanceCm:25,servo:90,leftEncoder:0,rightEncoder:0,motorSpeed:50,battery:78,mode:"manual"}
-POST /api/command -> {"command":"forward","speed":50}
-POST /api/settings -> {"mode":"auto","obstacleDistance":20}
-*/
+(function(){
 "use strict";
-const $ = id => document.getElementById(id);
-let connectionType="",localBase="",cloudBase="",cloudToken="",map=null,robotMarker=null,routeLine=null,currentMode="manual",polling=null,commandBusy=false;
-function log(message,type=""){const box=$("activityLog");if(!box)return;const item=document.createElement("div");item.className=type;item.textContent=new Date().toLocaleTimeString()+" | "+message;box.prepend(item);while(box.children.length>35)box.lastChild.remove();}
-function showPage(id,button){document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));const page=$(id);if(page)page.classList.add("active");document.querySelectorAll(".nav button").forEach(b=>b.classList.remove("active"));if(button)button.classList.add("active");if(id==="liveMap")initMap();}
-function getBase(){return connectionType==="cloud"?cloudBase:localBase;}
-function getHeaders(){const h={"Content-Type":"application/json"};if(connectionType==="cloud"&&cloudToken)h.Authorization="Bearer "+cloudToken;return h;}
-async function api(path,options={}){const base=getBase();if(!base)throw new Error("Connection URL not configured");const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),5000);try{const response=await fetch(base.replace(/\/+$/,"")+path,{...options,headers:{...getHeaders(),...(options.headers||{})},signal:controller.signal,cache:"no-store"});if(!response.ok)throw new Error("HTTP "+response.status);const type=response.headers.get("content-type")||"";return type.includes("application/json")?await response.json():{};}finally{clearTimeout(timer);}}
-function setConnection(online){$("connectionDot").classList.toggle("online",online);$("connectionText").textContent=online?"Connected":"Not Connected";$("heroStatus").textContent=online?"● Online":"● Offline";$("heroStatus").className=online?"online-text":"offline-text";}
-async function connectDirect(){localBase=$("localUrl").value.trim();if(!localBase){alert("Enter ESP32 local URL");return;}connectionType="direct";await testConnection();}
-async function connectCloud(){cloudBase=$("cloudUrl").value.trim();cloudToken=$("cloudToken").value.trim();if(!cloudBase){alert("Enter Cloud API URL");return;}connectionType="cloud";await testConnection();}
-async function testConnection(){try{const data=await api("/api/status");setConnection(data.online!==false);log("Connection successful","good");updateTelemetry(data);startPolling();}catch(error){setConnection(false);log("Connection failed: "+error.message,"warn");alert("Connection failed. Verify server, URL, Wi-Fi, HTTPS restrictions and CORS.");}}
-function startPolling(){if(polling)clearInterval(polling);polling=setInterval(async()=>{try{const data=await api("/api/status");setConnection(data.online!==false);updateTelemetry(data);}catch(error){setConnection(false);}},2000);}
-async function sendCommand(command){if(commandBusy)return;if(!getBase()){log("Robot is not connected. Command not sent.","warn");alert("Connect Direct Wi-Fi or Cloud first.");return;}if(command!=="stop"&&currentMode!=="manual"){log("Manual control is disabled in Auto Mode","warn");return;}commandBusy=true;try{await api("/api/command",{method:"POST",body:JSON.stringify({command,speed:Number($("speedRange").value)})});log("Command acknowledged: "+command,"good");}catch(error){log("Command failed: "+error.message,"warn");if(command==="stop")alert("STOP could not be confirmed. Use the physical power cutoff if necessary.");}finally{commandBusy=false;}}
-async function changeMode(mode){if(!getBase()){log("Connect robot before changing mode","warn");alert("Connect the robot first.");return;}try{await api("/api/settings",{method:"POST",body:JSON.stringify({mode,obstacleDistance:Number($("obstacleLimit").value)})});currentMode=mode;$("manualBtn").classList.toggle("selected",mode==="manual");$("autoBtn").classList.toggle("selected",mode==="auto");log("Mode changed to "+mode,"good");}catch(error){log("Mode change failed: "+error.message,"warn");}}
-function saveSettings(){$("robotName").value=$("robotName").value.trim()||"BUJJI";log("Display settings saved");alert("Display settings saved locally. Robot-side settings need ESP32 API support.");}
-function initMap(){if(!window.L){$("gpsStatus").textContent="Map library did not load";return;}if(map){setTimeout(()=>map.invalidateSize(),100);return;}map=L.map("map").setView([11,78],6);L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"© OpenStreetMap contributors",maxZoom:19}).addTo(map);setTimeout(()=>map.invalidateSize(),150);}
-function updateMap(lat,lng){if(!Number.isFinite(lat)||!Number.isFinite(lng)||Math.abs(lat)>90||Math.abs(lng)>180)return;if(!window.L)return;if(!map)initMap();const point=[lat,lng];if(!robotMarker){robotMarker=L.marker(point).addTo(map).bindPopup("PROJECT BUJJI");routeLine=L.polyline([point],{color:"#00cfff",weight:4}).addTo(map);map.setView(point,17);}else{robotMarker.setLatLng(point);routeLine.addLatLng(point);}const status=$("gpsStatus");if(status)status.textContent="● Live GPS received";}
-function updateTelemetry(data){if(!data||typeof data!=="object")return;if(data.online===false){setConnection(false);return;}const gps=data.gps||{};if(gps.valid===true&&Number.isFinite(Number(gps.lat))&&Number.isFinite(Number(gps.lng))){const lat=Number(gps.lat),lng=Number(gps.lng);$("homeLat").textContent=lat.toFixed(6);$("homeLng").textContent=lng.toFixed(6);$("mapLat").textContent=lat.toFixed(6);$("mapLng").textContent=lng.toFixed(6);updateMap(lat,lng);}if(gps.speed!=null){const speed=Number(gps.speed);if(Number.isFinite(speed)){$("homeSpeed").textContent=speed.toFixed(1)+" km/h";$("mapSpeed").textContent=speed.toFixed(1)+" km/h";}}if(gps.satellites!=null){$("homeSats").textContent=gps.satellites;$("mapSats").textContent=gps.satellites;}if(data.distance!=null&&Number.isFinite(Number(data.distance)))$("homeDistance").textContent=Number(data.distance).toFixed(2)+" m";if(data.distanceCm!=null){const cm=Number(data.distanceCm);if(Number.isFinite(cm)){$("distanceValue").textContent=cm+" cm";const safe=cm>Number($("obstacleLimit").value);$("obstacleStatus").textContent=safe?"Safe distance":"Obstacle nearby";$("obstacleStatus").style.color=safe?"#13e78c":"#ff526b";}}if(data.servo!=null)$("servoValue").textContent=data.servo+"°";if(data.leftEncoder!=null)$("leftEncoder").textContent=data.leftEncoder;if(data.rightEncoder!=null)$("rightEncoder").textContent=data.rightEncoder;if(data.motorSpeed!=null){const v=Math.max(0,Math.min(100,Number(data.motorSpeed)||0));$("motorSpeed").textContent=v+"%";$("motorBar").style.width=v+"%";}if(data.battery!=null){const v=Math.max(0,Math.min(100,Number(data.battery)||0));$("batteryValue").textContent=v+"%";$("batteryBar").style.width=v+"%";}if(data.mode){currentMode=String(data.mode).toLowerCase();$("manualBtn").classList.toggle("selected",currentMode==="manual");$("autoBtn").classList.toggle("selected",currentMode==="auto");}$("telemetryLog").textContent=JSON.stringify(data,null,2);}
-function startVoice(){const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;if(!Recognition){alert("This browser does not support Speech Recognition. Try a supported browser.");return;}const recognition=new Recognition();recognition.lang=$("language").value;recognition.continuous=false;recognition.interimResults=false;const mic=$("micButton");mic.classList.add("listening");$("voiceResult").textContent="Listening...";recognition.onresult=event=>{const spoken=event.results[0][0].transcript.toLowerCase().trim();$("voiceResult").textContent="Heard: "+spoken;log("Voice: "+spoken);if(/forward|முன்னே|முன்னால்|முன்னாடி/.test(spoken))sendCommand("forward");else if(/backward|reverse|பின்னால்|பின்னாடி/.test(spoken))sendCommand("backward");else if(/left|இடது/.test(spoken))sendCommand("left");else if(/right|வலது/.test(spoken))sendCommand("right");else if(/stop|நிறுத்து|நில்/.test(spoken))sendCommand("stop");else if(/auto|ஆட்டோ/.test(spoken))changeMode("auto");else if(/manual|மேனுவல்/.test(spoken))changeMode("manual");else $("voiceResult").textContent="Command not recognized";};recognition.onerror=()=>{$("voiceResult").textContent="Voice recognition error";};recognition.onend=()=>mic.classList.remove("listening");try{recognition.start();}catch(error){mic.classList.remove("listening");$("voiceResult").textContent="Microphone could not start";}}
-setConnection(false);
+
+const $=function(id){return document.getElementById(id)};
+let socket=null;
+let authenticated=false;
+let map=null;
+let robotMarker=null;
+
+document.querySelectorAll("[data-page]").forEach(function(button){
+button.addEventListener("click",function(){
+document.querySelectorAll(".page").forEach(function(section){section.classList.remove("active")});
+$(button.dataset.page).classList.add("active");
+document.querySelectorAll("[data-page]").forEach(function(item){item.classList.remove("active")});
+button.classList.add("active");
+if(button.dataset.page==="mapPage" && map){
+window.setTimeout(function(){map.invalidateSize()},100);
+}
+});
+});
+
+$("speed").addEventListener("input",function(event){
+$("speedText").textContent=event.target.value+"%";
+});
+
+function addLog(message){
+const item=document.createElement("li");
+item.textContent=new Date().toLocaleTimeString()+" — "+String(message);
+$("activity").prepend(item);
+while($("activity").children.length>8){
+$("activity").lastElementChild.remove();
+}
+}
+
+function sendCommand(command){
+if(!authenticated || !socket || socket.readyState!==WebSocket.OPEN){
+alert("முதலில் Cloud Server-ஐ Connect செய்யவும்.");
+return;
+}
+socket.send(JSON.stringify({
+type:"command",
+command:command,
+speed:Number($("speed").value)
+}));
+addLog("Command: "+command);
+}
+
+document.querySelectorAll("[data-command]").forEach(function(button){
+button.addEventListener("click",function(){
+sendCommand(button.dataset.command);
+});
+});
+
+function connectCloud(){
+const url=$("cloudUrl").value.trim();
+const token=$("token").value.trim();
+
+if(!url.startsWith("wss://") || !token){
+alert("Secure WSS URL மற்றும் Access Token நிரப்பவும்.");
+return;
+}
+
+if(socket)socket.close();
+authenticated=false;
+
+try{
+socket=new WebSocket(url);
+}catch(error){
+alert("WebSocket URL சரிபார்க்கவும்.");
+return;
+}
+
+$("connection").textContent="● Connecting...";
+$("connection").classList.add("offline");
+
+socket.onopen=function(){
+socket.send(JSON.stringify({type:"auth",token:token}));
+};
+
+socket.onmessage=function(event){
+let message;
+try{
+message=JSON.parse(event.data);
+}catch(error){
+return;
+}
+
+if(message.type==="auth"){
+authenticated=message.ok===true;
+$("connection").textContent=authenticated?"● Connected":"● Access Denied";
+$("connection").classList.toggle("offline",!authenticated);
+$("robotStatus").textContent=authenticated?"Online":"Access denied";
+$("cloudInfo").textContent=authenticated?"Authenticated":"Access denied";
+if(authenticated)addLog("Cloud connected");
+}else if(message.type==="status" && authenticated){
+updateRobot(message.data || {});
+}
+};
+
+socket.onclose=function(){
+authenticated=false;
+$("connection").textContent="● Disconnected";
+$("connection").classList.add("offline");
+$("robotStatus").textContent="Offline";
+$("cloudInfo").textContent="Disconnected";
+};
+
+socket.onerror=function(){
+$("connection").textContent="● Connection error";
+$("connection").classList.add("offline");
+};
+}
+
+function updateRobot(data){
+if(Number.isFinite(Number(data.latitude)) && Number.isFinite(Number(data.longitude))){
+const position=[Number(data.latitude),Number(data.longitude)];
+$("gps").textContent=position[0].toFixed(5)+", "+position[1].toFixed(5);
+$("latitude").textContent=position[0].toFixed(5);
+$("longitude").textContent=position[1].toFixed(5);
+if(map && robotMarker){
+robotMarker.setLatLng(position);
+map.setView(position,map.getZoom());
+}
+}
+
+const fields={
+speed:["gpsSpeed"," km/h"],
+satellites:["satellites",""],
+distance:["distance"," km"],
+obstacleCm:["obstacle"," cm"],
+servoAngle:["servo","°"],
+leftEncoder:["leftEncoder",""],
+rightEncoder:["rightEncoder",""],
+motorSpeed:["motorSpeed","%"],
+battery:["battery","%"]
+};
+
+Object.keys(fields).forEach(function(key){
+if(data[key]!==undefined){
+$(fields[key][0]).textContent=data[key]+fields[key][1];
+}
+});
+
+if(data.speed!==undefined)$("mapSpeed").textContent=data.speed+" km/h";
+if(data.satellites!==undefined)$("mapSatellites").textContent=data.satellites;
+if(data.motorSpeed!==undefined)$("motorBar").style.width=Math.max(0,Math.min(100,Number(data.motorSpeed)))+"%";
+if(data.battery!==undefined)$("batteryBar").style.width=Math.max(0,Math.min(100,Number(data.battery)))+"%";
+if(data.event)addLog(data.event);
+}
+
+$("connectCloud").addEventListener("click",connectCloud);
+
+$("saveSettings").addEventListener("click",function(){
+const settings={
+name:$("robotName").value,
+language:$("language").value,
+autoMode:$("autoMode").value,
+obstacleLimit:$("obstacleLimit").value
+};
+
+try{
+localStorage.setItem("bujjiSettings",JSON.stringify(settings));
+alert("Settings saved on this device.");
+}catch(error){
+alert("இந்த Browser-ல் Settings சேமிக்க முடியவில்லை.");
+}
+
+if(authenticated && socket && socket.readyState===WebSocket.OPEN){
+socket.send(JSON.stringify({
+type:"settings",
+autoMode:$("autoMode").value==="true",
+obstacleDistance:Number($("obstacleLimit").value)
+}));
+}
+});
+
+try{
+const saved=JSON.parse(localStorage.getItem("bujjiSettings") || "{}");
+if(saved.name)$("robotName").value=saved.name;
+if(saved.language)$("language").value=saved.language;
+if(saved.autoMode)$("autoMode").value=saved.autoMode;
+if(saved.obstacleLimit)$("obstacleLimit").value=saved.obstacleLimit;
+}catch(error){
+/* Use default settings if saved data is invalid. */
+}
+
+$("voiceButton").addEventListener("click",function(){
+const SpeechRecognition=window.SpeechRecognition || window.webkitSpeechRecognition;
+
+if(!SpeechRecognition){
+$("voiceStatus").textContent="இந்த Browser-ல் Voice Recognition ஆதரவு இல்லை.";
+return;
+}
+
+const recognition=new SpeechRecognition();
+recognition.lang=$("language").value;
+recognition.continuous=false;
+recognition.interimResults=false;
+$("voiceStatus").textContent="கேட்கிறேன்...";
+
+recognition.onresult=function(event){
+const phrase=event.results[0][0].transcript.toLowerCase();
+$("voiceStatus").textContent="நீங்கள் சொன்னது: "+phrase;
+let command=null;
+
+if(/நிறுத்து|stop/.test(phrase))command="stop";
+else if(/முன்னே|நேராக|forward/.test(phrase))command="forward";
+else if(/பின்னே|பின்புறம்|backward/.test(phrase))command="backward";
+else if(/இடது|left/.test(phrase))command="left";
+else if(/வலது|right/.test(phrase))command="right";
+
+if(command)sendCommand(command);
+else $("voiceStatus").textContent+=" — கட்டளை புரியவில்லை";
+};
+
+recognition.onerror=function(){
+$("voiceStatus").textContent="Voice recognition error";
+};
+
+recognition.start();
+});
+
+if(window.L){
+map=L.map("map").setView([11.1053,77.3411],15);
+L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{
+maxZoom:19,
+attribution:"&copy; OpenStreetMap contributors"
+}).addTo(map);
+robotMarker=L.marker([11.1053,77.3411]).addTo(map).bindPopup("BUJJI");
+}else{
+$("map").textContent="Map library could not load. Check your internet connection.";
+}
+
+window.addEventListener("beforeunload",function(){
+if(socket)socket.close();
+});
+
+})();
 </script>
 </body>
 </html>
